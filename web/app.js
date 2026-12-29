@@ -1,0 +1,141 @@
+// The page. Everything it says about the home comes from /api/record; everything it says about your own plug comes from your own device.
+const $ = (id) => document.getElementById(id), g = $('g'), cells = [], two = (n) => String(n).padStart(2, '0'), MIN = 60_000, HOUR = 60 * MIN;
+let R = JSON.parse($('first').textContent), live = null, own = null, days = [], nowH = 0, F = null, at = -1, lostAt = 0;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+// Times are always the home's own clock.
+const fmt = (opts) => { let f; return (t) => (f ??= new Intl.DateTimeFormat('en-GB', { timeZone: R.home.tz, ...opts })).format(t); };
+const clock = fmt({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }), dayKey = fmt({ dateStyle: 'short' }), weekday = fmt({ weekday: 'short' }), full = fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const when = (t) => (dayKey(t) === dayKey(R.now) ? clock(t) : `${weekday(t)} ${clock(t)}`), longWhen = (t) => `${clock(t)} on ${full(t)}`;
+const span = (ms) => { const m = Math.round(ms / MIN), H = Math.floor(m / 60); return ms <= 0 ? '0\u00a0min' : m < 1 ? 'under a minute' : [H && `${H}\u00a0h`, (m % 60 || !H) && `${m % 60}\u00a0min`].filter(Boolean).join(' '); };
+
+const seen = () => (R && (R.state === 'on' || R.state === 'off') ? R.state : 'gap');
+const stateOf = (d, h) => { const now = d === 6 && h === nowH; if (own) return now ? own.state : d === 6 && h > nowH ? 'later' : 'gap'; if (!R) return 'gap'; return now ? seen() : R.days[d].hours[h].state; };
+for (let d = 0; d < 7; d++) {
+  g.insertAdjacentHTML('beforeend', `<span class="dl ${d === 6 ? 'now-l' : ''}" style="--d:${d}"></span>`);
+  for (let h = 0; h < 24; h++) { const el = document.createElement('i'); el.style.cssText = `--d:${d};--h:${h}`; g.append(el); cells.push({ el, d, h, id: d * 24 + h, get now() { return d === 6 && h === nowH; }, state: () => stateOf(d, h) }); }
+}
+for (let h = 0; h < 24; h++) g.insertAdjacentHTML('beforeend', `<span class="t${h % 6 ? '' : ' six'}" style="--h:${h}">${two(h)}:00</span>`);
+g.insertAdjacentHTML('beforeend', '<span class="ledge"></span>');
+const phone = matchMedia('(max-width:699px)');
+/** Which floor an hour sits on. On phones the building turns so the current hour is always in view. */
+function floors() { const top = phone.matches ? Math.min(23, nowH + 1) : 23, wraps = top < 23, floor = (h) => (h <= top ? top - h : top + 1 + 24 - h); g.classList.toggle('wraps', wraps); g.querySelector('.ledge').style.setProperty('--p', top + 1); cells.forEach((c) => c.el.style.setProperty('--p', floor(c.h))); g.querySelectorAll('.t').forEach((e, h) => e.style.setProperty('--p', floor(h))); }
+phone.addEventListener('change', () => { paint(); pin(); });
+const nowI = () => cells.findIndex((c) => c.now), from = () => Math.max(0, Math.min(18, nowH - 4)), out = (h) => !!own && (h < from() || h > from() + 5);
+function paint() { floors(); document.body.classList.toggle('zoom', !!own); g.style.setProperty('--top', from() + 7); cells.forEach((c, i) => { c.el.className = `w ${c.state()}${c.now ? ' now' : ''}${i === at && !c.now ? ' sel' : ''}${out(c.h) ? ' out' : ''}`; }); g.querySelectorAll('.t').forEach((e, h) => e.classList.toggle('out', out(h))); g.querySelectorAll('.dl').forEach((e, d) => { e.textContent = d === 6 ? 'Today' : days[d]; }); F?.refresh(); }
+const NAMES = { on: 'power on', off: 'power off', gap: 'not recorded', later: 'later' };
+function told(c) { // an hour that was only partly on says so
+  if (c.now || own) return NAMES[c.state()]; const x = R?.days[c.d].hours[c.h]; if (!x || x.state === 'later') return NAMES[c.state()];
+  const parts = [[x.on, 'on'], [x.off, 'off'], [x.gap, 'not recorded']].filter((p) => p[0] > 0); return parts.length < 2 ? NAMES[x.state] : parts.map((p) => `${p[0]} min ${p[1]}`).join(', ');
+}
+function pin() { const c = cells[at < 0 ? nowI() : at], n = c.el.getBoundingClientRect(), b = $('b').getBoundingClientRect(), s = $('tag'), x = Math.max(4, Math.min(b.width - s.offsetWidth - 4, (n.left + n.right) / 2 - b.left - s.offsetWidth / 2)); s.style.transform = `translate(${Math.round(x)}px,${Math.round(n.top - b.top - $('b').clientTop - s.offsetHeight - 5)}px)`; }
+function show(i) { if (i === at) return; cells[at]?.el.classList.remove('sel'); at = i; const c = cells[i < 0 ? nowI() : i]; if (!c.now) c.el.classList.add('sel');
+  const txt = `${c.d === 6 ? 'Today' : days[c.d]} ${two(c.h)}:00, ${told(c)}`; $('tag').textContent = i < 0 || c.now ? 'Now' : txt; $('hour').value = c.id; $('hour').setAttribute('aria-valuetext', c.now ? `Now, ${told(c)}` : txt); pin(); }
+const near = (e) => { let best = 0, bd = 1e9; cells.forEach((c, i) => { const r = c.el.getBoundingClientRect(); if (!r.width) return; const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom), k = dx * dx + dy * dy; if (k < bd) { bd = k; best = i; } }); return best; };
+g.addEventListener('pointermove', (e) => show(near(e))); g.addEventListener('pointerdown', (e) => show(near(e))); g.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') show(-1); });
+$('hour').addEventListener('input', (e) => { if (out(cells[+e.target.value].h)) e.target.value = cells[at < 0 ? nowI() : at].id; else show(+e.target.value); });
+$('hour').addEventListener('keydown', (e) => { const m = innerWidth >= 1160 ? { ArrowRight: 1, ArrowLeft: -1, ArrowUp: 24, ArrowDown: -24 } : { ArrowUp: 1, ArrowDown: -1, ArrowRight: 24, ArrowLeft: -24 }, k = m[e.key]; if (k == null) return; e.preventDefault(); const i = (at < 0 ? nowI() : at) + k; if (cells[i] && !out(cells[i].h)) show(i); });
+$('hour').addEventListener('focus', () => $('b').scrollIntoView({ block: 'nearest' }));
+addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') F?.look(0.5 + (e.clientX / innerWidth - 0.5) * 0.9, 0.35 + (e.clientY / innerHeight - 0.5) * 0.8); }, { passive: true });
+addEventListener('scroll', () => F?.look(0.5, 0.3 + (scrollY / innerHeight) * 0.8), { passive: true });
+
+// The words.
+function word(h, since, len, why, lang = 'en') { $('phrase').textContent = h; $('phrase').lang = lang; $('since').textContent = since; $('len').textContent = len; $('heard').textContent = why; }
+const speak = () => { $('announce').textContent = [$('phrase'), $('since'), $('len'), $('heard')].map((e) => e.textContent).filter(Boolean).map((s) => (/[.!?]$/.test(s) ? s : `${s}.`)).join(' '); };
+const ELSEWHERE = 'A phone in a wall socket at home reports to an agent that lives somewhere else.';
+function tell() {
+  if (!R) return word('Can\u2019t reach the agent.', 'Trying again', '', 'The record is safe where it is. This page just can\u2019t read it right now.');
+  const w = R.home.words, long = span(R.now - R.since);
+  if (R.state === 'never') word('No readings yet.', 'Waiting for the first one', '', ELSEWHERE);
+  else if (R.state === 'quiet') word('Home went quiet.', `Last heard at ${when(R.heard)}`, `${span(R.now - R.heard)} ago`, 'The power, the internet or the phone could be off. We don\u2019t guess. If the phone kept watching, its readings will fill this in.');
+  else if (R.state === 'off') word(w.off, `${R.sinceSeen ? 'Power off since' : 'Power was already off at'} ${when(R.since)}`, long, R.silent ? `Home has been silent since ${when(R.heard)}. Nobody has said the power is back.` : ELSEWHERE, w.lang);
+  else { const c = R.cuts[0], just = c?.to === R.since && c; word(just ? w.on : 'Power\u2019s on.', just ? `Power back at ${when(R.since)}` : `On since at least ${when(R.since)}`, just ? `Off for ${just.atLeast ? 'at least ' : ''}${span(just.ms)}` : long, ELSEWHERE, just ? w.lang : 'en'); }
+}
+
+// The record.
+const HEAD = '<thead><tr><th scope="col">Power went off</th><th scope="col">Came back</th><th scope="col">Time without</th></tr></thead>', table = (rows) => `<table>${HEAD}<tbody>${rows.join('')}</tbody></table>`;
+const quietly = (t) => `<p style="color:var(--soft)">${t}</p>`;
+function ledger() {
+  if (own || !R) return; const today = R.days[6], sum = (k) => R.days.reduce((s, d) => s + d[k], 0), any = R.state !== 'never', gone = R.cuts.some((c) => c.atLeast) ? 'at least ' : '';
+  $('place').textContent = R.home.place; $('watch').textContent = !any ? 'Not started' : R.now - R.heard < 3 * MIN ? 'Live from home' : `Last heard ${when(R.heard)}`; $('watch').classList.toggle('live', any && R.now - R.heard < 3 * MIN);
+  $('rule').textContent = R.home.promise ? `This home was promised ${R.home.promise} hours of power a day.` : 'Every cut this home has seen in the last seven days. If we weren\u2019t watching, it says so.';
+  $('today').textContent = span(today.on); $('todayt').textContent = `of power so far today.${today.gap > MIN ? ` Not recorded: ${span(today.gap)}.` : ''}`; $('panes').hidden = !R.home.promise;
+  if (R.home.promise) { $('panes').style.setProperty('--n', R.home.promise); $('panes').innerHTML = Array.from({ length: R.home.promise }, (_, i) => `<i style="--f:${Math.max(0, Math.min(1, today.on / HOUR - i)).toFixed(2)}"></i>`).join(''); $('todayt').textContent += ' Each pane is one promised hour.'; }
+  $('week').textContent = span(sum('off')); $('weekt').textContent = `without power in seven days. On for ${span(sum('on'))}. Not recorded: ${span(sum('gap'))}.`;
+  const rows = R.cuts.map((c) => `<tr><td>${c.startSeen ? when(c.from) : `By ${when(c.from)}<small>Already off when we looked</small>`}</td><td>${c.to === null ? 'Still off' : c.endSeen ? when(c.to) : `Not known<small>Last seen off ${when(c.to)}</small>`}</td><td>${c.atLeast ? 'at least ' : ''}${span(c.ms)}</td></tr>`), open = $('log').querySelector('details')?.open;
+  $('log').innerHTML = rows.length ? table(rows.slice(0, 6)) + (rows.length > 6 ? `<details${open ? ' open' : ''}><summary>Show ${rows.length - 6} earlier</summary>${table(rows.slice(6))}</details>` : '') : quietly(any ? 'No cuts recorded so far.' : 'The first cut will appear here.');
+  $('write').hidden = !R.cuts.length || $('sheet').open;
+  const SAID = { on: 'Power on', off: 'Power off', quiet: 'Home went quiet' }; $('notes').hidden = !R.notices.length; $('noted').innerHTML = R.notices.slice(0, 6).map((n) => `<li><time datetime="${new Date(n.at).toISOString()}">${when(n.at)}</time><span>${SAID[n.state]}${n.woke ? '. The silence woke the agent.' : '.'}</span></li>`).join('');
+}
+
+// The scene. Words are already true before any of this starts; it only changes the lighting.
+let sound = true, ac = null, voice = null, opening = 0, lit = -1e9; try { sound = localStorage.getItem('sound') !== 'off'; } catch { /* no storage: sound stays on, and still waits for a press */ }
+const glow = (on) => { document.documentElement.dataset.glow = on ? 'on' : 'off'; };
+function scene(on) { glow(on); F?.power(on); face(on);
+  const f = $('flood'); f.getAnimations().forEach((a) => a.cancel()); const quick = performance.now() - lit < 1000; lit = performance.now(); if (!on || quick || calm.matches) return;
+  const n = document.querySelector('.now').getBoundingClientRect(), s = $('scene').getBoundingClientRect(); f.style.setProperty('--fx', `${(n.left + n.right) / 2 - s.left}px`); f.style.setProperty('--fy', `${(n.top + n.bottom) / 2 - s.top}px`);
+  f.animate([{ transform: 'scale(.12)', opacity: 0 }, { transform: 'scale(.5)', opacity: 0.8, offset: 0.2, easing: 'cubic-bezier(.2,.8,.2,1)' }, { transform: 'scale(1)', opacity: 0 }], { duration: 1300, delay: 110, easing: 'ease-out' }); }
+const face = (on) => { document.title = `${own ? (own.state === 'gap' ? 'Waiting for your plug' : on ? 'Power on' : 'Power off') : !R ? 'Can\u2019t reach the agent' : { on: 'Power on', off: 'Power off', quiet: 'Home went quiet', never: 'No readings yet' }[R.state]} \u00b7 Who Took Light`; $('ico').href = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="#0f2026" d="M0 0h32v32H0z"/><path fill="${on ? '#ffb53d' : '#2f4d57'}" stroke="#f7ecd4" stroke-width="3" d="M8 5h16v22H8z"/></svg>`)}`; };
+// Sound is made here, not downloaded: a relay dropping, the hum dying, a match. Only ever after a press.
+const wakeSound = () => { if (!sound) return; try { ac ??= new AudioContext(); ac.resume(); } catch { ac = null; } };
+function hear(on) { if (!sound) return; if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(on ? 30 : [40, 90, 70]); if (!ac || ac.state !== 'running') return;
+  const t = ac.currentTime + 0.01, bus = ac.createGain(); voice?.gain.setTargetAtTime(0, t, 0.02); voice = bus; bus.gain.value = 0.5; bus.connect(ac.destination);
+  const env = (pts, node) => { const v = ac.createGain(); v.gain.setValueAtTime(0, t); pts.forEach(([x, y]) => v.gain.linearRampToValueAtTime(y, t + x)); node.connect(v).connect(bus); };
+  const tone = (hz, to, a, b, pts, type = 'sine') => { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(hz, t + a); o.frequency.exponentialRampToValueAtTime(to, t + b); env(pts, o); o.start(t + a); o.stop(t + b + 0.05); };
+  const hiss = (kind, hz, len, pts) => { const n = ac.createBufferSource(), b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0), q = ac.createBiquadFilter(); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; n.buffer = b; q.type = kind; q.frequency.value = hz; n.connect(q); env(pts, q); n.start(t); };
+  if (on) { tone(95, 48, 0, 0.2, [[0.004, 0.7], [0.2, 0]]); hiss('lowpass', 900, 0.2, [[0.003, 0.4], [0.06, 0]]); tone(60, 120, 0.02, 1.2, [[0.02, 0], [0.25, 0.14], [0.6, 0.1], [1.2, 0]], 'triangle'); tone(240, 240, 0.02, 1, [[0.05, 0], [0.25, 0.025], [1, 0]]); }
+  else { tone(120, 34, 0, 0.95, [[0.02, 0.12], [0.42, 0.12], [0.95, 0]], 'triangle'); tone(100, 44, 0.48, 0.75, [[0.478, 0], [0.484, 0.8], [0.75, 0]]); hiss('lowpass', 700, 0.7, [[0.478, 0], [0.484, 0.5], [0.58, 0]]); hiss('bandpass', 3400, 1.9, [[1.1, 0], [1.16, 0.22], [1.3, 0.1], [1.85, 0]]); } }
+const label = () => { $('snd').textContent = sound ? 'Sound is on' : 'Sound is off'; $('snd').setAttribute('aria-pressed', sound); };
+$('snd').onclick = () => { sound = !sound; try { localStorage.setItem('sound', sound ? 'on' : 'off'); } catch { /* the choice lasts for this visit only */ } if (sound) wakeSound(); else voice?.gain.setTargetAtTime(0, ac.currentTime, 0.02); label(); }; label();
+
+// The letter. Every figure comes from the record; hours nobody saw are never counted as cuts.
+function letter() { const plain = (ms) => span(ms).replaceAll('\u00a0', ' '), [c] = R.cuts, whole = R.days.filter((d) => d.full && d.on + d.off > 0), al = (k) => (k.atLeast ? 'at least ' : '');
+  const L = ['To: [Your electricity company]', 'Account or meter number: [Your number]', 'Address: [Your address]', '', 'Hello,', ''];
+  L.push(c.to === null ? `The power at my home ${c.startSeen ? 'went off' : 'was already off'} at ${longWhen(c.from)}. When I wrote this at ${longWhen(R.now)} it was still off.` : `The power at my home was off from ${longWhen(c.from)}${c.endSeen ? ` to ${longWhen(c.to)}` : ''}, ${al(c)}${plain(c.ms)} in all.`, '');
+  if (R.home.promise && whole.length) L.push(`I was promised ${R.home.promise} hours a day. My record for the last ${whole.length === 1 ? 'full day' : `${whole.length} full days`}:`, '', ...whole.map((d) => `${d.date}: ${plain(d.on)} of power${d.gap > MIN ? `, ${plain(d.gap)} not recorded` : ''}`), '');
+  L.push(`Cuts on my record in the last 7 days (${R.cuts.length}):`, '', ...[...R.cuts].reverse().map((k) => `${longWhen(k.from)} to ${k.to === null ? 'now' : k.endSeen ? longWhen(k.to) : 'a time I did not record'}: ${al(k)}${plain(k.ms)}`), '', 'Please tell me:');
+  ['What caused the latest cut, and the times you have for it.', ...(R.home.promise ? [`When supply will be back to the promised ${R.home.promise} hours a day.`] : ['Whether you expect more cuts here this week.']), 'The reference number for this complaint.'].forEach((q, i) => L.push(`${i + 1}. ${q}`));
+  L.push('', 'How this was recorded: a phone plugged into a socket at home reports whether the socket has power. A separate service elsewhere keeps the record and notes when the home goes silent. Time that was not recorded is not counted as a cut. If your own times differ, please send them to me.', '', 'Thank you,', '[Your name]'); return L.join('\n'); }
+const blanks = () => { const v = $('letter').value, n = (v.match(/\[[^\]]+\]/g) || []).length; $('lnote').textContent = n ? `${n} ${n === 1 ? 'blank' : 'blanks'} to fill in, marked with [brackets]. Change anything you like.` : 'Every blank is filled in. Read it once more before you send it.'; $('mail').href = `mailto:?subject=${encodeURIComponent('Complaint about my power supply')}&body=${encodeURIComponent(v)}`; };
+let note = 0, draft = ''; const inform = (t) => { clearTimeout(note); $('sent').textContent = ''; requestAnimationFrame(() => { $('sent').textContent = t; }); note = setTimeout(() => { $('sent').textContent = ''; }, 4000); };
+$('compose').onclick = () => { const fresh = letter(); if (!$('letter').value || $('letter').value === draft) $('letter').value = draft = fresh; blanks(); $('sheet').showModal(); $('letter').scrollTop = 0; };
+$('letter').oninput = blanks; $('send').hidden = !navigator.share; $('mail').hidden = !!navigator.share;
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('letter').value); inform('Copied. Paste it wherever you send it.'); } catch { $('letter').focus(); $('letter').select(); inform('This browser blocked copying. The text is selected, so copy it yourself.'); } };
+$('send').onclick = async () => { try { await navigator.share({ text: $('letter').value }); } catch (e) { if (e.name !== 'AbortError') inform('Sharing didn\u2019t work. Try copying instead.'); } };
+
+// Reading the record. New news changes the words first, then the lights.
+function take(next) { const was = seen(), h = nowH; R = next; lostAt = 0; if (own) return; nowH = Number(clock(R.now).slice(0, 2)); days = R.days.map((d) => weekday(Date.parse(`${d.date}T12:00Z`))); const is = seen(); tell(); ledger(); if (live !== null && (is !== was || h !== nowH)) { at = -1; } paint(); if (at < 0) { at = -2; show(-1); } if (live !== null && is !== was) { clearTimeout(opening); scene(is === 'on'); if (is !== 'gap') hear(is === 'on'); speak(); } live = is; }
+async function refresh() { if (document.hidden || own) return; try { const r = await fetch('/api/record', { signal: AbortSignal.timeout(15_000) }); if (!r.ok) throw new Error(String(r.status)); take(await r.json()); face(live === 'on'); } catch { lostAt ||= Date.now(); if (!R) { tell(); face(false); } else if (Date.now() - lostAt > 60_000 && !own) { $('watch').textContent = 'Can\u2019t reach the agent. Trying again'; $('watch').classList.remove('live'); } } }
+if (R) take(R); else { tell(); paint(); refresh(); }
+at = -2; show(-1);
+try { F = facade($('gl'), cells); } catch (e) { console.error(e); } if (!F) document.body.classList.add('flat');
+new ResizeObserver(pin).observe($('b')); document.fonts.ready.then(pin);
+// The way in: the week lights up in the order it happened, then the latest change plays once.
+{ const on = seen() === 'on', known = seen() !== 'gap'; let played = calm.matches || !known; try { played ||= sessionStorage.getItem('opened') === R.state + R.since; sessionStorage.setItem('opened', R ? R.state + R.since : ''); } catch { /* no storage: play it */ }
+  glow(on); F?.power(on, true); face(on); if (!played) { glow(!on); F?.power(!on, true); F?.open(); opening = setTimeout(() => scene(on), 1300); } }
+setInterval(refresh, 10_000); document.addEventListener('visibilitychange', refresh);
+
+// Try your own plug: a real, separate record that starts now and never leaves this device.
+const tod = (t) => new Date(t).toLocaleTimeString([], { hour12: false }), secs = (ms) => { const s = Math.max(1, Math.round(ms / 1000)); return s < 90 ? `${s} second${s === 1 ? '' : 's'}` : span(ms); };
+let bat = null, busy = false;
+function light(st) { at = -1; own.state = st; nowH = new Date().getHours(); paint(); at = -2; show(-1); scene(st === 'on'); }
+function log() { const r = own.cuts.map((c) => `<tr><td>${c.lateStart ? 'Before ' : ''}${tod(c.a)}</td><td>${c.b ? (c.lateEnd ? 'Before ' : '') + tod(c.b) : 'Still off'}</td><td>${c.b ? (c.lateStart || c.lateEnd ? 'at least ' : '') + secs(c.min) : 'Counting'}</td></tr>`).reverse(); $('log').innerHTML = r.length ? table(r) : quietly(`No cuts yet. ${own.sim ? 'Cut the power' : 'Pull your plug'} and the first one appears here.`); $('week').textContent = String(own.cuts.length); $('weekt').textContent = `${own.cuts.length === 1 ? 'cut' : 'cuts'} ${own.sim ? 'simulated. None of these are real.' : 'recorded on this device'}`; }
+function change(on, missed) { const t = Date.now(), open = own.cuts.findLast((c) => !c.b), sim = own.sim;
+  if (on && open) { open.b = t; open.lateEnd = missed; open.min = Math.max(0, (missed ? own.hid : t) - open.a); word('Power\u2019s back.', `${missed ? 'Some time before' : 'Back at'} ${tod(t)}`, `Off for ${missed || open.lateStart ? 'at least ' : ''}${secs(open.min)}`, missed ? 'It came back while this page was hidden, so we missed the moment.' : sim ? 'Simulated, not a real reading.' : 'That was your own plug, read live. Pull it again if you like.'); }
+  else if (on) word(sim ? 'Now cut the power.' : 'Now pull your plug.', sim ? 'This is a simulation' : 'This device is charging', '', sim ? 'Press the key and watch the lit window.' : 'Unplug it and keep this page open.');
+  else { own.cuts.push({ a: t, lateStart: missed }); word(sim ? 'Power\u2019s out.' : 'You pulled the plug.', `${missed ? 'Some time before' : 'Power off at'} ${tod(t)}`, '', missed ? 'It went off while this page was hidden, so we missed the moment.' : sim ? 'Simulated, not a real reading.' : 'Your window went dark. Plug back in to bring the light back.'); }
+  const first = !open && on; own.on = on; light(on ? 'on' : 'off'); if (!first && !missed) hear(on); if (sim) $('tryt').textContent = on ? 'Cut the power' : 'Bring it back'; else if (own.cuts.length) also(''); log(); speak(); }
+function also(text, act) { $('also').hidden = !text; $('also').textContent = text; $('also').onclick = act; }
+function begin(sim, on) { clearTimeout(opening); cells.forEach((c) => { c.was = own ? 2 : { on: 0, off: 1, gap: 2, later: 3 }[c.state()]; });
+  const wd = new Intl.DateTimeFormat('en', { weekday: 'short' }), d0 = Date.now(), fresh = !own; days = Array.from({ length: 7 }, (_, i) => wd.format(d0 - (6 - i) * 864e5)); nowH = new Date().getHours();
+  own = { sim, state: 'gap', cuts: [], on, hid: 0 }; if (fresh) F?.shut(); $('extra').hidden = false; for (const e of [$('write'), $('notes'), $('today').parentElement]) e.hidden = true;
+  $('place').textContent = sim ? 'Simulation' : 'This device'; $('watch').textContent = sim ? 'Not a real reading' : 'Live from your plug'; $('watch').classList.toggle('live', !sim);
+  $('rule').textContent = sim ? 'A pretend record, from the moment you started. Every earlier hour is marked not recorded.' : 'Your own record, from the moment you started. It stays on this device. Every earlier hour is marked not recorded.'; }
+const leave = () => location.reload();
+function simulate(why) { begin(true, true); $('trys').textContent = 'Simulated'; also('Back to the real home', leave); change(true, false); if (why) { $('heard').textContent = why; speak(); } $('try').onclick = () => { wakeSound(); change(!own.on, false); }; }
+$('try').onclick = async () => { if (busy) return; busy = true; wakeSound(); scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+  try { bat = await navigator.getBattery(); } catch { return simulate('This browser can\u2019t read a charger. Chrome, Edge and Samsung Internet can.'); }
+  begin(false, bat.charging); $('tryt').textContent = 'End the test'; $('trys').textContent = 'Back to the real home'; $('try').onclick = leave; also('No battery in this device?', () => simulate(''));
+  if (bat.charging) change(true, false); else { word('Plug in first.', 'This device is on battery', '', 'Put it on charge, then pull the plug.'); light('gap'); log(); speak(); }
+  bat.addEventListener('chargingchange', () => { if (!own.sim && !document.hidden && bat.charging !== own.on) change(bat.charging, false); });
+  document.addEventListener('visibilitychange', () => { if (own.sim) return; if (document.hidden) { own.hid = Date.now(); return; } if (bat.charging !== own.on) change(bat.charging, true); else { $('heard').textContent = `We couldn\u2019t see your plug for ${secs(Date.now() - own.hid)} while this page was hidden.`; speak(); } }); };

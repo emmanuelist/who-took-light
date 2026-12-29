@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08161d">
+<title>Who Took Light</title>
+<meta name="description" content="When the power goes, your router goes with it. This agent lives somewhere else, so it still notices.">
+<link rel="icon" id="ico" href="data:,"><link rel="preload" href="/facade.js" as="script"><link rel="preload" href="/app.js" as="script"><link rel="preload" href="/fonts/alegreya-sans-500.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/shoulders.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Shoulders;src:url(/fonts/shoulders.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Alegreya;src:url(/fonts/alegreya-sans-500.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Alegreya;src:url(/fonts/alegreya-sans-800.woff2);font-weight:800;font-display:swap}
+:root{--night:#08161d;--night-2:#123039;--street:#050d11;--wall:#0f2026;--wall-foot:#0b181d;--wall-hi:#25414a;--power-on:#ffb53d;--power-off:#1a3038;--unrecorded:#62797d;--key:#f7ecd4;--key-lo:#c9b48b;--key-side:#8d7a55;--ink:#17120a;--soft:#a9c2c4;--line:#294149;--live:#7fe0c0;--gut:1rem;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%;background:var(--street);scrollbar-color:var(--unrecorded) var(--street)}
+::selection{background:var(--key);color:var(--ink)}
+body{font:500 1.125rem/1.42 Alegreya,"Gill Sans",sans-serif;font-variant-numeric:lining-nums tabular-nums;color:var(--key);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-underline-offset:.28em;text-decoration-thickness:1px}
+:focus-visible{outline:3px solid var(--key);outline-offset:4px}
+.disp{font-family:Shoulders,"Arial Narrow",sans-serif;font-weight:850}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.scene{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;background:linear-gradient(var(--night),var(--night-2) 88%);display:grid;grid-template-rows:auto auto 1fr;overflow:clip}
+.sky{position:absolute;inset:0;z-index:-2}
+.sky::before,.sky::after{content:"";position:absolute;inset:0;transition:opacity 1.6s var(--ease) .9s}[data-glow=on] .sky::before,[data-glow=on] .sky::after{transition-duration:.7s;transition-delay:0s}
+.sky::before{background:radial-gradient(1.3px 1.3px at 47% 7%,#fff,transparent),radial-gradient(1px 1px at 27% 4%,#cfe,transparent),radial-gradient(1.6px 1.6px at 78% 20%,#fff,transparent),radial-gradient(1px 1px at 58% 5%,#fff,transparent),radial-gradient(1.4px 1.4px at 71% 14%,#dff,transparent),radial-gradient(1px 1px at 83% 7%,#fff,transparent),radial-gradient(1.5px 1.5px at 93% 17%,#fff,transparent),radial-gradient(1px 1px at 88% 25%,#cde,transparent),radial-gradient(1.2px 1.2px at 64% 2%,#def,transparent)}
+.sky::after{opacity:0;background:linear-gradient(transparent 52%,#5b3a2a40 82%,#7d4a2b66)}
+[data-glow=on] .sky::before{opacity:.12}[data-glow=on] .sky::after{opacity:1}
+
+@media(max-width:699px){.sky::before{background:radial-gradient(1.5px 1.5px at 89% 8%,#fff,transparent),radial-gradient(1px 1px at 95% 10%,#dff,transparent)}}
+
+/* When power returns, light leaves the window and crosses the street */
+.flood{position:absolute;z-index:4;left:var(--fx,50%);top:var(--fy,50%);width:150vmax;height:150vmax;margin:-75vmax;border-radius:50%;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(closest-side,#ffb84d,#c9742699 38%,#7a3d1240 70%,transparent)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.875rem var(--gut) 0;min-height:2.75rem}
+.top b{font-weight:800}.watch{display:inline-flex;align-items:center;gap:.5rem;color:var(--soft);text-align:end}
+.watch.live::before{content:"";width:.625rem;height:.625rem;border-radius:50%;background:var(--live);flex:none}
+.say{padding:.75rem var(--gut) 0}
+h1{font-size:clamp(3.75rem,2.9rem + 3.6vw,6.75rem);line-height:.9;letter-spacing:-.012em;text-wrap:balance}
+.lead{display:flex;flex-wrap:wrap;gap:0 .5rem;font-size:1.3125rem;font-weight:800;margin-top:.875rem;line-height:1.25}
+.lead span+span{color:var(--soft);font-weight:500;white-space:nowrap}
+.why{color:var(--soft);max-width:38ch;margin-top:.125rem;text-wrap:pretty}
+.extra{display:flex;flex-wrap:wrap;gap:0 1.25rem}
+.txt{appearance:none;border:0;background:none;padding:0;color:inherit;font:800 1em/1.2 Alegreya,"Gill Sans",sans-serif;min-height:2.75rem;cursor:pointer;text-decoration:underline;text-underline-offset:.28em;text-decoration-thickness:1px}
+.dock{position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;padding:.875rem var(--gut) calc(1rem + env(safe-area-inset-bottom));background:var(--street);border-top:1px solid var(--line)}
+
+/* The key: a steel plate, a side and a cap that travels */
+.key{appearance:none;border:0;cursor:pointer;font:850 1.5rem/1 Shoulders,"Arial Narrow",sans-serif;letter-spacing:.012em;color:var(--ink);padding:0 0 8px;border-radius:9px;background:linear-gradient(var(--key-lo),var(--key-side) 82%,#5d4f35);touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;--plate:6px}
+.key::before{content:"";position:absolute;z-index:-1;inset:calc(var(--plate)*-1);border-radius:calc(9px + var(--plate)*.6);background:linear-gradient(#2c4b55,#14262d);box-shadow:inset 0 1px 0 #55747d,inset 0 -2px 3px #0009,0 10px 18px -6px #000c}
+.key{isolation:isolate;box-shadow:0 0 0 2px #03080a}
+.key>span{display:flex;align-items:center;justify-content:center;gap:.75rem;min-height:3.375rem;padding:.25rem 1rem;white-space:nowrap;border-radius:9px;text-align:start;background:linear-gradient(#fffaf0,var(--key) 34%,#ecdcb8);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #bda87a;transition:transform .16s var(--ease)}
+.key b{font-weight:inherit;display:block}.key small{display:block;font:500 .9375rem/1.1 Alegreya,sans-serif;letter-spacing:0;color:#51452c;margin-top:.125rem}
+.key.slim>span{min-height:3rem;padding-inline:1.25rem}.key.slim{font-size:1.375rem}
+.key svg{width:1.75rem;height:1.75rem;flex:none}
+@media(hover:hover){.key:hover>span{transform:translateY(1px)}}.key:active>span{transform:translateY(6px);transition-duration:.05s}
+.key:focus-visible{outline-offset:10px}
+.quiet{white-space:nowrap;display:inline-flex;align-items:center;min-height:2.75rem;font-weight:800}
+
+.site{position:relative;align-self:end;margin-top:1.125rem;padding-inline:var(--gut);touch-action:pan-y}
+.sign{display:flex;justify-content:center;gap:.34em;position:relative;z-index:1;width:fit-content;margin-inline:auto;font-size:1.75rem;line-height:1;letter-spacing:.075em;padding-bottom:7px;color:#66808a;text-shadow:0 1px 0 #3a5057,1px 2px 0 #1c2e34,2px 3px 0 #132227,2px 4px 5px #000a}
+.sign i{font-style:normal;transition:color .09s,text-shadow .09s;transition-delay:calc(var(--o)*1ms)}[data-glow=on] .sign i{transition-delay:calc(var(--n)*1ms)}
+.sign::before{content:"";position:absolute;inset:55% -1rem 0;z-index:-1;background:repeating-linear-gradient(90deg,#1c3138 0 2px,transparent 2px 27px),linear-gradient(#1c3138,#1c3138) 0 40%/100% 2px no-repeat}
+[data-glow=on] .sign i{color:#ffe9b8;text-shadow:0 1px 0 #d99a3c,1px 2px 0 #7e4d14,2px 3px 0 #3a2208,0 6px 20px #ff9d2e80}
+.bldg{position:relative;padding:.625rem .625rem 0;border-top:7px solid var(--wall-hi);background:linear-gradient(90deg,#0004,transparent 12% 86%,#0006),repeating-linear-gradient(transparent 0 71px,#0003 71px 72px),linear-gradient(var(--wall),var(--wall-foot));box-shadow:inset 0 9px 9px -5px #000b,-18px 22px 40px -8px #000b}
+#gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.keyline{display:flex;flex-wrap:wrap;gap:0 .625rem;font-size:.875rem;line-height:1.35;color:var(--soft);position:relative;padding-bottom:.5rem}
+.keyline b{color:var(--key);font-weight:800;flex-basis:100%}
+.sw{display:inline-flex;align-items:center;gap:.375rem;white-space:nowrap}.sw i{width:.875rem;height:.875rem;flex:none}
+.sw .a{background:var(--power-on)}.sw .b{background:var(--power-off);box-shadow:inset 0 0 0 1px var(--unrecorded)}.sw .c{background:repeating-linear-gradient(#93a8ab 0 2px,#2b4047 2px 4px)}.sw .d{background:linear-gradient(45deg,transparent 44%,var(--unrecorded) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--unrecorded) 44% 56%,transparent 56%);box-shadow:inset 0 0 0 1px var(--unrecorded)}
+.grid{--r:16px;position:relative;z-index:1;display:grid;grid-template-columns:2.75rem repeat(6,1fr) 1.75fr;grid-template-rows:1.25rem repeat(24,var(--r));grid-auto-rows:var(--r);gap:6px 8px;cursor:crosshair;padding-bottom:1.25rem}
+.w{grid-column:calc(var(--d) + 2);grid-row:calc(var(--p) + 2);border-radius:1px}
+.w.sel{outline:3px solid var(--live);outline-offset:2px}
+.t,.dl{font-size:.9375rem;line-height:1;color:var(--soft);align-self:center}
+.t{grid-column:1;grid-row:calc(var(--p) + 2)}
+/* Phones: the current hour stays near the top, and a concrete floor marks where the day wraps round */
+.ledge{display:none;grid-column:1/-1;grid-row:calc(var(--p) + 2);align-self:center;height:6px;margin-inline:-.625rem;background:linear-gradient(var(--wall-hi),#14272e);box-shadow:0 4px 6px -2px #000a}.wraps .ledge{display:block}.zoom .ledge{display:none}.t:not(.six){display:none}
+.dl{grid-row:1;grid-column:calc(var(--d) + 2);text-align:center;align-self:start}.dl.now-l{color:var(--key);font-weight:800}
+.flat .on{background:var(--power-on)}.flat .off{background:var(--power-off)}.flat .gap{background:repeating-linear-gradient(var(--unrecorded) 0 3px,var(--wall-hi) 3px 5px)}.flat .later{border:1px dashed var(--unrecorded)}.flat .now{outline:3px solid var(--key)}.flat .sel{outline:3px solid var(--live)}
+.tag{position:absolute;z-index:3;inset-block-start:0;left:0;background:var(--key);color:var(--ink);font-size:.9375rem;line-height:1;font-weight:800;padding:.25rem .5rem .1875rem;border-radius:3px;pointer-events:none;white-space:nowrap;box-shadow:0 3px 8px #0009}
+#hour{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}#hour:focus-visible~.grid{outline:3px solid var(--key);outline-offset:4px}
+/* Phones and tablets, during the plug test: only the hours around now, at a size you can watch */
+@media(max-width:1159px){.zoom .grid{--r:2.875rem;grid-template-rows:1.25rem repeat(6,var(--r));gap:9px 8px}.zoom :is(.w,.t){grid-row:calc(var(--top) - var(--h))}.zoom .w.out,.zoom .t.out{display:none}.zoom .t:not(.out){display:block}}
+.lamp{display:none}
+
+.foot{background:var(--street);padding:2rem var(--gut) 8rem;display:grid;gap:2.5rem}
+.rec h2{font-size:clamp(2.5rem,2.1rem + 1.6vw,3.5rem);line-height:.95}
+.rec>p{color:var(--soft);max-width:44ch;margin-top:.75rem;text-wrap:pretty}
+.sum{display:grid;gap:1.75rem;margin-top:1.75rem}.sum .disp{font-size:clamp(2.25rem,2rem + 1vw,3rem);line-height:1;display:block;margin-bottom:.375rem}.sum span{color:var(--soft)}
+.panes{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;margin-top:.75rem;max-width:24rem}.panes i{height:2.25rem;background:linear-gradient(90deg,#ffcf7e,var(--power-on)) no-repeat 0/calc(var(--f)*100%) 100%,var(--power-off);box-shadow:inset 0 5px 5px -3px #0008,0 0 0 1px var(--line)}
+.notes{margin-top:2.5rem}.notes h3{font:800 1.125rem/1.3 Alegreya,"Gill Sans",sans-serif}.notes ol{list-style:none;padding:0;margin-top:.5rem}.notes li{display:grid;grid-template-columns:7.5rem 1fr;gap:0 .75rem;padding:.5rem 0;border-bottom:1px solid var(--line);color:var(--soft)}.notes time{color:var(--key)}
+table{width:100%;border-collapse:collapse;margin-top:2rem}
+th{font-weight:500;color:var(--soft);text-align:start}th,td{padding:.6875rem .75rem .6875rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+th:last-child,td:last-child{text-align:end;padding-inline-end:0}td:last-child{font-weight:800}td small{display:block;font-size:.9375rem;color:var(--soft)}
+details summary{cursor:pointer;min-height:2.75rem;display:flex;align-items:center;font-weight:800;text-decoration:underline;text-underline-offset:.28em}details table{margin-top:0}
+/* The letter: a sheet of paper, because that is what it is */
+.write{margin-top:2rem;display:grid;gap:.75rem;justify-items:start}.write p{color:var(--soft);max-width:40ch;text-wrap:pretty}.write .key{margin:6px}
+dialog{border:0;padding:0;margin:auto;width:min(100vw - 1.5rem,42rem);max-height:calc(100dvh - 1.5rem);background:var(--key);color:var(--ink);border-radius:3px;box-shadow:0 1px 0 #fff inset,0 30px 70px -10px #000,0 3px 0 #cdbb94,0 6px 0 #e9dcbc,0 7px 0 #b9a679;overscroll-behavior:contain}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+dialog::backdrop{background:#03090ce0;overflow:hidden;overscroll-behavior:contain}
+dialog header{padding:1.25rem 1.25rem .75rem;display:grid;grid-template-columns:1fr auto;gap:.25rem 1rem;align-items:start}dialog h1{font-size:2.25rem;line-height:.95}dialog header p{grid-column:1/-1;color:#51452c}
+dialog header .txt{align-self:start;margin-top:-.375rem}
+#letter{display:block;width:100%;min-height:min(38rem,56dvh);resize:none;border:0;border-block:1px solid #cdbb94;border-radius:0;padding:1rem 1.25rem;background:#fffaf0;color:var(--ink);font:500 1.0625rem/1.5 Alegreya,"Gill Sans",sans-serif;font-variant-numeric:lining-nums tabular-nums;overscroll-behavior:contain}
+#letter:focus-visible{outline:3px solid #7a4a05;outline-offset:-3px}dialog :focus-visible{outline-color:#7a4a05}
+dialog footer{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;padding:1.125rem 1.25rem 1.25rem}dialog .key::before{background:linear-gradient(#4a5b60,#233238)}dialog .key>span{background:linear-gradient(#26343a,#17120a);color:var(--key);box-shadow:inset 0 1px 0 #5b6d73}dialog .key{background:linear-gradient(#0d0a06,#000)}
+#sent{flex:1 1 100%;margin-top:-.25rem;min-height:1.4em;color:#51452c}
+@media(prefers-reduced-motion:no-preference){dialog{transition:opacity .2s var(--ease),transform .28s var(--ease),display .2s allow-discrete,overlay .2s allow-discrete;opacity:0;transform:translateY(20px)}dialog[open]{opacity:1;transform:none}@starting-style{dialog[open]{opacity:0;transform:translateY(20px)}}}
+
+@media(min-width:700px){
+ .scene::after{content:"";position:absolute;inset:auto 0 0;height:3.5rem;z-index:-1;background:linear-gradient(#0b1b21,var(--street));border-top:2px solid #1d343c}
+ .lamp{display:block;position:absolute;left:1rem;bottom:1.75rem;width:17rem;height:min(38vh,20rem);z-index:-1;overflow:visible}
+ .lamp .beam,.lamp .pool{opacity:0;transition:opacity .09s .48s}[data-glow=on] .lamp :is(.beam,.pool){opacity:1}.lamp .bulb{fill:#1c2f35;transition:fill .25s .48s}[data-glow=on] .lamp :is(.beam,.pool,.bulb){transition-delay:.26s}[data-glow=on] .lamp .bulb{fill:#ffe3a6}
+}
+@media(min-width:700px) and (max-width:1159px){
+ :root{--gut:2rem}.scene{grid-template-columns:minmax(0,1fr) minmax(0,27rem);grid-template-rows:auto auto 1fr}.top{grid-column:1/-1}.say{padding-inline-end:0;padding-top:2rem}
+ .dock{position:static;grid-column:1;grid-row:3;align-self:start;background:none;border:0;grid-template-columns:auto;justify-content:start;gap:1rem;padding:1.75rem var(--gut)}
+ .site{grid-column:2;grid-row:2/4;padding-inline-start:1rem}.foot{padding-bottom:2.5rem}
+}
+@media(min-width:1160px){
+ :root{--gut:3rem}body{font-size:1.1875rem}
+ .scene{grid-template-columns:minmax(0,34rem) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:1.5rem;min-height:max(100svh,46rem)}
+ .top{grid-column:1/-1;padding-top:1.5rem}.say{padding:clamp(1.25rem,5vh,3.5rem) 0 0 var(--gut);grid-column:1}
+ h1{line-height:.88}.lead{font-size:1.5rem;margin-top:1.375rem}.why{margin-top:.375rem}
+ .dock{position:static;grid-column:1;grid-row:3;background:none;border:0;grid-template-columns:auto auto;justify-content:start;gap:2.25rem;padding:2.25rem var(--gut) 0}
+ .key{font-size:1.75rem;--plate:10px}.key>span{min-height:4.25rem;padding-inline:1.5rem}.key small{font-size:1.0625rem}
+ .site{grid-column:2;grid-row:2/5;padding:0;margin-top:0}
+ .sign{font-size:3.25rem;margin-inline:3.75rem 0;padding-bottom:12px}
+ .bldg{padding:1.125rem 3rem 0 1.8125rem;border-top-width:11px}
+ .bldg::before{content:"";position:absolute;inset:-11px 100% 0 auto;width:44px;clip-path:polygon(0 26px,100% 0,100% 100%,0 100%);background:linear-gradient(90deg,#040a0d,#0a161b),#050c0f;box-shadow:inset 0 11px 0 #14272e}
+ .keyline{font-size:1.0625rem;gap:0 1.5rem;padding:0 0 2.125rem}.keyline b{flex-basis:auto}
+ .grid{--r:clamp(36px,6.5vh,70px);grid-template-columns:3.25rem repeat(24,1fr);grid-template-rows:calc(var(--r)*1.3) repeat(6,var(--r)) 1.75rem;gap:10px 5px;padding-bottom:.75rem}
+ .w{grid-column:calc(var(--h) + 2);grid-row:calc(7 - var(--d))}
+ .t,.dl{font-size:1.0625rem}.t{grid-row:8;grid-column:calc(var(--h) + 2)/span 3}.dl{grid-column:1;grid-row:calc(7 - var(--d));text-align:start;align-self:center}
+ .lamp{left:1.375rem}
+ /* The plug test: six hours fill the wall, and today is the big floor */
+ .zoom .grid{grid-template-columns:3.25rem repeat(6,1fr);grid-template-rows:calc(var(--r)*2.7) repeat(6,calc(var(--r)*.767)) 1.75rem;gap:10px 12px}
+ .zoom .w{grid-column:calc(var(--h) - var(--top) + 9)}.zoom .t{grid-column:calc(var(--h) - var(--top) + 9)}.zoom .w.out,.zoom .t.out{display:none}.zoom .t:not(.out){display:block}
+ /* The record is the building's ground floor */
+ .foot{padding-block:0 2.5rem;gap:0;background:linear-gradient(var(--wall-hi),var(--wall-hi)) 35.5rem 0/100% 11px no-repeat,linear-gradient(90deg,var(--street) 35.5rem,#0004 35.5rem,transparent 45rem),linear-gradient(var(--wall-foot),#081318)}
+ .rec{display:grid;grid-template-columns:27rem minmax(0,1fr);column-gap:calc(5.5rem + 1.8125rem);padding-block:3.25rem 2.5rem}.rec h2,.rec>p,.rec .sum,.rec .write{grid-column:1}.rec .side{grid-column:2;grid-row:1/9}.rec table{margin-top:0}
+}
+@media(max-width:374px){.key svg{display:none}h1{font-size:3.25rem}.key{font-size:1.25rem}.key>span{padding-inline:.625rem;gap:.5rem}.key small{font-size:.875rem}.dock{gap:1rem}.quiet{font-size:1rem}.keyline{gap:0 .5rem;font-size:.875rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important}}
+</style></head><body>
+<div class="scene" id="scene"><div class="sky"></div><div class="flood" id="flood"></div>
+ <header class="top"><b id="place"></b><span class="watch" id="watch"></span></header>
+ <main class="say"><h1 class="disp" id="phrase"><!--phrase--></h1><p class="lead"><span id="since"></span> <span id="len"></span></p><p class="why" id="heard"></p><div class="extra" id="extra" hidden><button class="txt" id="also" type="button"></button><button class="txt" id="snd" type="button"></button></div><p class="sr" id="announce" aria-live="polite"></p></main>
+ <div class="dock"><button class="key" id="try" type="button"><span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M9 2v6M17 2v6M5.500 9h15v4a7.500 6.500 0 0 1-15 0zM13 20v5"/></svg><span><b id="tryt">Try your own plug</b><small id="trys">Nothing gets switched off</small></span></span></button><a class="quiet" href="#record">The record</a></div>
+ <div class="site"><p class="sign disp" role="img" aria-label="Who Took Light"><span><i style="--o:520;--n:60">W</i><i style="--o:470;--n:150">H</i><i style="--o:900;--n:110">O</i></span><span><i style="--o:580;--n:190">T</i><i style="--o:500;--n:90">O</i><i style="--o:1290;--n:240">O</i><i style="--o:660;--n:280">K</i></span><span><i style="--o:700;--n:130">L</i><i style="--o:550;--n:330">I</i><i style="--o:480;--n:220">G</i><i style="--o:620;--n:380">H</i><i style="--o:1700;--n:300">T</i></span></p><div class="bldg" id="b"><canvas id="gl" aria-hidden="true"></canvas>
+  <div class="keyline"><b>Each window is one hour</b><span class="sw"><i class="a"></i>Power on</span><span class="sw"><i class="b"></i>Power off</span><span class="sw"><i class="c"></i>Not recorded</span><span class="sw"><i class="d"></i>Later</span></div>
+  <input type="range" id="hour" min="0" max="167" aria-label="Read any hour of the last seven days"><div class="grid" id="g" aria-hidden="true"></div><span class="tag" id="tag" aria-hidden="true">Now</span></div></div>
+ <svg class="lamp" viewBox="0 0 272 320" preserveAspectRatio="xMinYMax meet" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></linearGradient><radialGradient id="pl"><stop stop-color="#ffc56b" stop-opacity=".5"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient><filter id="bl" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur stdDeviation="6"/></filter></defs><path class="beam" d="M97 46h34l84 268H13z" fill="url(#bm)" filter="url(#bl)"/><ellipse class="pool" cx="114" cy="318" rx="128" ry="17" fill="url(#pl)"/><path d="M26 320V56q0-26 26-26h48" fill="none" stroke="#040b0e" stroke-width="6"/><path d="M19 320h14v-40H19zM15 320h22v-5H15z" fill="#040b0e"/><path d="M88 38q4-17 26-17t26 17z" fill="#040b0e"/><path class="bulb" d="M96 38h36q-3 10-18 10t-18-10z"/></svg>
+</div>
+<div class="foot"><section class="rec" id="record" aria-labelledby="rh"><h2 class="disp" id="rh">The record</h2><p id="rule"></p><div class="sum"><div><b class="disp" id="today"></b><span id="todayt">of power so far today</span><div class="panes" id="panes" aria-hidden="true"></div></div><div id="weekbox"><b class="disp" id="week"></b><span id="weekt"></span></div></div><div class="write" id="write"><button class="key slim" id="compose" type="button"><span>Write the complaint</span></button><p>Your record, as a letter you can check, change and send.</p></div><div class="side"><div class="log" id="log"></div><div class="notes" id="notes" hidden><h3>What the agent noticed, and when</h3><ol id="noted"></ol></div></div></section></div>
+<dialog id="sheet" aria-labelledby="lh" closedby="any"><header><h1 class="disp" id="lh">Your complaint</h1><form method="dialog"><button class="txt">Close</button></form><p id="lnote"></p></header>
+ <textarea id="letter" aria-label="The letter. You can edit it" spellcheck="true"></textarea>
+ <footer><button class="key slim" id="copy" type="button"><span>Copy the letter</span></button><button class="txt" id="send" type="button">Share it</button><a class="quiet" id="mail">Open in email</a><p id="sent" role="status"></p></footer></dialog>
+<script type="application/json" id="first">null</script>
+<script src="/facade.js" defer></script><script src="/app.js" defer></script></body></html>

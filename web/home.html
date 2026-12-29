@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#050d11"><title>Home device · Who Took Light</title>
+<style>
+@font-face{font-family:Shoulders;src:url(/fonts/shoulders.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Alegreya;src:url(/fonts/alegreya-sans-500.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Alegreya;src:url(/fonts/alegreya-sans-800.woff2);font-weight:800;font-display:swap}
+*{box-sizing:border-box;margin:0}html{background:#050d11}
+body{min-height:100vh;min-height:100dvh;display:grid;align-content:center;justify-items:start;gap:1.25rem;padding:max(1.5rem,env(safe-area-inset-top)) 1.5rem max(1.5rem,env(safe-area-inset-bottom));font:500 1.125rem/1.42 Alegreya,"Gill Sans",sans-serif;font-variant-numeric:lining-nums tabular-nums;color:#a9c2c4}
+.window{width:5.5rem;height:7rem;border:5px solid #f7ecd4;background:#0b181d}[data-power=on] .window{background:#ffb53d;box-shadow:0 0 50px #ffb53d55}[data-power=wait] .window{border-color:#62797d;background:repeating-linear-gradient(#62797d 0 6px,#2b4047 6px 12px)}
+h1{font:850 clamp(3.25rem,2.5rem + 4vw,6rem)/.92 Shoulders,"Arial Narrow",sans-serif;color:#f7ecd4;text-wrap:balance}
+p{max-width:36ch;text-wrap:pretty}#sent{color:#f7ecd4;font-weight:800}[data-trouble] #sent::before{content:"! ";color:#ffb53d}
+#box{display:grid;gap:1.25rem;transition:translate 4s}
+</style></head>
+<body data-power="wait"><main id="box"><div class="window" aria-hidden="true"></div><h1 id="says" role="status">One moment</h1><div><p id="sent"></p><p id="tip">Leave this page open and the device plugged into a wall socket with no inverter or generator behind it.</p></div></main>
+<script src="/home.js"></script></body></html>

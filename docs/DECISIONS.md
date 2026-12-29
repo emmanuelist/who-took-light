@@ -1,0 +1,28 @@
+# Decisions
+Append-only. To change one, add a new entry that supersedes it.
+
+## D-001 · Build a power-cut watcher that lives outside the home · 2026-12-29 · accepted
+**Context:** a home can't report its own outage when the router dies with the power.
+**Decision:** an old phone in a wall socket reports to an agent on a Fly Sprite.
+**Consequences:** depends on the Battery Status API, so the home device needs Chrome, Edge or Samsung Internet.
+
+## D-002 · The name is Who Took Light, for any home, not one country · 2026-12-29 · accepted
+The household's own phrase is the headline, with plain words under it. The promised hours are a setting.
+
+## D-003 · Three states only: on, off, not recorded · 2026-12-29 · accepted
+Silence after "power on" is not recorded. Silence after "power off" stays off while nobody has spoken. Once the home speaks again, the part nobody saw becomes not recorded and the cut is given as "at least".
+**Why:** a record used in a complaint must survive someone trying to break it.
+
+## D-004 · Silence is the alarm · 2026-12-29 · accepted
+After each reading the Sprite suspends itself with a wake time set for when the next reading is overdue. A check every 15 minutes backs it up.
+**Alternatives:** staying awake (costs more, and proves nothing); a one-minute schedule (wakes 1,440 times a day for no reason).
+**Evidence:** E-002.
+
+## D-005 · Let a visitor pair their own device for a day · 2026-12-29 · proposed, needs the builder's call
+Today "Try your own plug" stays in the visitor's browser. Pairing would show the agent itself noticing their silence, but it stores visitors' readings for a day.
+
+## D-006 · No example data in the product · 2026-12-29 · accepted
+The public page shows the real home only. Days before recording began show as not recorded.
+
+## D-007 · No dependencies · 2026-12-29 · accepted
+Node's own server, SQLite and test runner cover everything so far. Less to break, less to audit.

@@ -1,0 +1,13 @@
+# Evidence
+## Claims
+| # | Claim | Appears in | Proof | Status | Checked |
+|---|---|---|---|---|---|
+| C-1 | When the power goes, your router goes with it. This agent lives somewhere else, so it still notices. | page description, package.json | E-002 | qualified: shown on a test Sprite with a stand-in charger, not yet in a real home | 2026-12-29 |
+| C-2 | Hours nobody saw are never counted as cuts | the letter | E-001 | verified | 2026-12-29 |
+| C-3 | A phone in a wall socket at home reports to the agent | public page | none yet | **unverified until the phone is in the socket** | 2026-12-29 |
+
+## Proofs
+| # | Date | What | Proof |
+|---|---|---|---|
+| E-001 | 2026-12-29 | Record rules, refusals, resends, wrong clocks, alarm | `npm test`: 19 of 19 |
+| E-002 | 2026-12-29 | Wifi and power die together: silence wakes the agent, then the true times fill in | docs/evidence/E-002-silence.txt |

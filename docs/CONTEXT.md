@@ -1,0 +1,23 @@
+# Context
+Checked facts about what this depends on.
+
+## Sprites 2 (checked on our own Sprites, 2026-12-29)
+- `sprite-env suspend --wake-after <ms>` works from inside a Sprite. The process carries on where it was.
+- Idle timeout is 10 s at the lowest, 30 s by default. A running service does not keep a Sprite awake; an open request does.
+- `sprite-env automation create NAME --cron ... --exec --after sleep_if_woken -- cmd` runs on a schedule. One minute at most.
+- Free plan: 3 Sprites, $1 of credit without a card, expiring 7 days after sign-up. $5 a month with a card. No hard spending cap past that.
+- New Sprites are private. `fly sprites config update -s NAME --url-auth public` opens the `http` service.
+
+## Connectors (list read from our account, 2026-12-29)
+- Called at `http://sprite.internal/v1/gateway/<provider>/<id>/<path>` with no key. `sprite-env connectors find NAME` prints the address.
+- Box is `available` (OAuth, scope `root_readwrite`, api.box.com). Not connected yet. The gateway takes 32 MB per request.
+- OpenRouter is **not** offered on this account, although the docs describe it. Claude, Anthropic, OpenAI, Gemini, Ollama and others are.
+
+## Browsers
+- `navigator.getBattery()`: Chrome, Edge, Samsung Internet, over HTTPS. Not Safari or current Firefox.
+- Chrome stops updating the charger while a tab is hidden, so a hidden page is "not recorded".
+
+## Traps
+- Files sent with `fly sprites exec --file` arrive owned by root and keep their mode: read them with sudo.
+- An empty key file would have let anyone in. The server refuses a key shorter than 24 characters.
+- An element `id` becomes a global: the page's `#record` section and a data block with the same id clashed.

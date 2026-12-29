@@ -1,0 +1,8 @@
+Real home page in Chrome, real Sprite (whotooklight-test), stand-in charger. Offline and unplugged at 08:36:35 UTC, nothing touched the Sprite for 195 seconds.
+1-on | 08:36:35 | Power on | Last heard by the agent at 09:36
+key left in address bar: false
+2-off-no-wifi | 08:36:38 | Power off | Can’t reach the agent. Readings are kept here and sent later
+3-back | 08:40:12 | Power on | Last heard by the agent at 09:40
+{"state":"on","notices":[{"at":"08:40:00","state":"on","since":"08:39:53","woke":0},{"at":"08:39:03","state":"quiet","since":"08:36:29","woke":1},{"at":"08:36:30","state":"on","since":"08:36:29","woke":0}],"cuts":[{"startOut":1,"endOut":-12,"sec":198.098,"atLeast":false}]} 
+
+startOut and endOut are the errors in the recorded start and end, in milliseconds. woke:1 means the alarm, not a visitor, woke the Sprite.

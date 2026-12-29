@@ -1,0 +1,14 @@
+internal/
+.env*
+!.env.example
+CLAUDE.local.md
+.claude/settings.local.json
+*.pem
+*.key
+*.db
+*.db-*
+node_modules/
+ui-audit/
+.DS_Store
+.playwright-mcp/
+.impeccable/
