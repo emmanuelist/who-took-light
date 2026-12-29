@@ -1,10 +1,10 @@
 # State
-_Last verified: 2026-12-29 10:00 WAT_
+_Last verified: 2026-12-29 13:25 WAT_
 
 **Thesis:** When the power goes, your router goes with it. This agent lives somewhere else, so it still notices.
 **Milestone:** M1 · Walking skeleton (due 2026-12-30T08:55Z) · **Deadline:** 2027-01-02T07:59Z
 **Next action:** the spare phone opens its private link in Chrome and stays in a socket with no inverter behind it, overnight.
-**Blocked on the builder:** phone in the socket; Box connected to the `whotooklight` Sprite; an AI model connected; card on the Fly account; exact supply band.
+**Blocked on the builder:** phone left in the socket with the page in front; Box connected to the `whotooklight` Sprite; card on the Fly account; exact supply band.
 
 ## Works (verified this session)
 | What | Checked by | Evidence |
@@ -23,7 +23,7 @@ _Last verified: 2026-12-29 10:00 WAT_
 
 ## Not checked
 - A real phone overnight, and what the charger reads at 100%
-- A real upload to Box (not connected yet), any AI model, running cost
+- A real upload to Box (not connected yet), AI model beyond one sample message, running cost
 - The sound, by ear; a screen reader
 
 ## Open questions

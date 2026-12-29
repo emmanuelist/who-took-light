@@ -22,7 +22,7 @@ Deadline source: https://fly.io/hackmas/ (11:59 PM Pacific, Jan 1). The opening 
 - [x] The agent files day sheets, raw readings and the list of cuts: built, tested against a stand-in for Box
 - [ ] Box connected (builder), and one real file confirmed there
 ### M2
-- [ ] OpenRouter connected with no credit on it (builder), free models only: D-009
+- [x] OpenRouter connected with no credit on it, free models only: D-009
 - [ ] The agent compares what the electricity company said with the record, and drafts the complaint
 - [ ] A visitor can pair their own device for a day and see the agent notice their silence (proposed, D-005)
 - [ ] Band and promised hours confirmed (builder)

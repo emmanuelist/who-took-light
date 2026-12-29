@@ -4,11 +4,12 @@
 |---|---|---|---|---|---|
 | C-1 | When the power goes, your router goes with it. This agent lives somewhere else, so it still notices. | page description, package.json | E-002 | qualified: shown on a test Sprite with a stand-in charger, not yet in a real home | 2026-12-29 |
 | C-2 | Hours nobody saw are never counted as cuts | the letter | E-001 | verified | 2026-12-29 |
-| C-3 | A phone in a wall socket at home reports to the agent | public page | none yet | **unverified until the phone is in the socket** | 2026-12-29 |
+| C-3 | A phone in a wall socket at home reports to the agent | public page | E-004 | qualified: about six minutes so far, start and end of the cut not seen | 2026-12-29 |
 
 ## Proofs
 | # | Date | What | Proof |
 |---|---|---|---|
 | E-001 | 2026-12-29 | Record rules, refusals, resends, wrong clocks, alarm | `npm test`: 19 of 19 |
+| E-004 | 2026-12-29 | A real phone at the real home reported a real cut over mobile data, 10:08 to 10:14 WAT, then the page was hidden and the record said "not recorded" | the real home's record on the Sprite |
 | E-003 | 2026-12-29 | Filing rules: sent once, new version on change, no second copy, recovers from refusals, limits and a binned folder. **Stand-in for Box, not Box itself** | `npm test`: 34 of 34 |
 | E-002 | 2026-12-29 | Wifi and power die together: silence wakes the agent, then the true times fill in | docs/evidence/E-002-silence.txt |
