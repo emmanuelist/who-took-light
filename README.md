@@ -2,6 +2,8 @@
 
 **When the power goes, your router goes with it. This agent lives somewhere else, so it still notices.**
 
+[![test](https://github.com/emmanuelist/who-took-light/actions/workflows/test.yml/badge.svg)](https://github.com/emmanuelist/who-took-light/actions/workflows/test.yml)
+
 [Live page](https://whotooklight-caqt3.sprites.app) · [How it decides](#how-it-decides) · [What it can't do](#what-it-cant-do) · [Run it yourself](#run-it-yourself)
 
 ![A flat block at night. The headline says They've taken light, power off since 15:03. One window, the current hour, is lit by a candle.](docs/images/cut.png)
@@ -9,6 +11,8 @@
 *A minute after a real cut in Lagos on 29 December 2026, drawn from the test home's readings that day. Shutters are hours nobody was watching.*
 
 "They've taken light" is what people say in Lagos when the electricity goes. Most homes then have only their memory of it: when it went, when it came back, how often it happens. The things that could have kept a record, like the router and the smart plug, lost power too.
+
+That record can matter. In Great Britain, a home cut off more than four times in a year, for at least three hours each time, [could get an extra £100](https://www.ofgem.gov.uk/information-consumers/check-if-you-can-get-payment-power-cut), but it has to make the claim itself.
 
 So the watcher shouldn't live in the house. An old phone stays plugged into a wall socket and tells an agent on a [Fly.io Sprite](https://fly.io/sprites) whether it's charging. If the socket goes dead, the phone says so. If the whole home goes silent, **the silence is what wakes the agent**.
 
@@ -31,7 +35,7 @@ curl -s https://whotooklight-caqt3.sprites.app/api/record
 |---|---|
 | **Notices** | After each reading it puts its own Sprite to sleep, with an alarm set for when the next reading is overdue. A reading in time wakes it early. If none comes, the alarm does. |
 | **Records** | Power on, power off, or not recorded. When the phone reconnects, the times it saved fill in what really happened. |
-| **Files** | Each finished day goes to the household's own Box account, with the raw readings behind it, so there's a copy the agent can't delete. |
+| **Files** | The list of cuts goes to the household's own Box account, so there's a copy the agent can't delete. Each finished day is meant to follow, with the raw readings behind it. That part is built and tested, but no full day has gone through yet. |
 | **Compares** | It reads what the electricity company said, holds it against the record, and drafts a letter to check, change and send. |
 
 ## How it decides
@@ -45,7 +49,18 @@ curl -s https://whotooklight-caqt3.sprites.app/api/record
 
 Watching the power with an old phone on a charger is not a new idea. In Ukraine, [SvitloBot](https://svitlobot.in.ua/), a volunteer project by students, does it for whole neighbourhoods. After a few minutes without a signal it reports the power as off, and [its rules](https://svitlobot.in.ua/rules) say that a phone losing its internet can be read the same way. That's a sensible choice for a fast warning.
 
-This agent is built for a record you can argue with, so it makes the other choice. Silence is "not recorded" until the phone comes back and fills in what really happened. A time the company gives is only called wrong if somebody was watching from one time to the other. Then it helps you write the letter.
+There are phone apps too. [power-cut-alarm](https://github.com/moseteyt/power-cut-alarm) and [Flockle](https://github.com/bennymamo/PowerOutageMonitor) turn an old Android phone into a good alarm, with a siren or messages. But the watcher and the record live in that phone. In power-cut-alarm's own words, "If the phone dies, so does the alarm." Here, the phone going silent is what wakes the agent.
+
+This agent is built for a record you can argue with, so unlike a silence rule, it doesn't fill the blanks. Silence is "not recorded" until the phone comes back and fills in what really happened. A time the company gives is only called wrong if somebody was watching from one time to the other. Then it helps you write the letter.
+
+`npm run compare` records the same five made-up days, with three real cuts in them, both ways:
+
+| | Cuts invented | Cuts missed | Minutes wrongly called off | Minutes left "not recorded" |
+|---|---|---|---|---|
+| Five minutes of silence means the power is off | 2 | 2 | 303 | 0 |
+| This agent | 0 | 0 | 0 | 180 |
+
+The last column is the price: when nobody is watching, it leaves a blank.
 
 ## Built on Sprites
 
@@ -76,6 +91,7 @@ Everything claimed here, with what's proven and what isn't, is in [docs/EVIDENCE
 - The phone at home needs Chrome, Edge or Samsung Internet. Safari and current Firefox can't read the charger.
 - The page must stay open in front. Chrome stops updating the charger on a hidden page, so that time is "not recorded".
 - The socket must have no inverter or generator behind it, or the phone never sees the cut.
+- A tripped breaker or a loose plug looks the same as a cut in the street.
 - It can't say why the power went off, and it doesn't get anyone paid. It keeps the record, and you send the letter.
 - Free AI models can be busy. A simple word-reader for plain English then takes over, and the page says so.
 
@@ -84,7 +100,8 @@ Everything claimed here, with what's proven and what isn't, is in [docs/EVIDENCE
 Node 26, no packages to install.
 
 ```sh
-npm test                                   # 72 tests, no keys, no network
+npm test                                   # 76 tests, no keys, no network
+npm run compare                            # the comparison above
 
 mkdir -p data && openssl rand -hex 24 > data/key
 echo '{"place":"My home","tz":"Europe/London","promise":null,"words":{"on":"Power’s back.","off":"Power’s out.","lang":"en"}}' > data/home.json

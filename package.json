@@ -8,6 +8,7 @@
   "scripts": {
     "check": "for f in agent/*.mjs web/*.js test/*.mjs; do node --check $f || exit 1; done",
     "test": "node --test test/",
+    "compare": "node scripts/compare.mjs",
     "start": "node agent/server.mjs"
   }
 }

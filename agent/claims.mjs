@@ -40,11 +40,13 @@ export function namedDays(s, said) {
 
 // "Restored by 2:15pm" is true of any earlier moment, so it must not be argued with as if it said "at".
 const BY = /\b(?:by|before|no later than)\s+(?:about\s+|around\s+|approximately\s+)?(?:noon|midday|midnight|\d{1,2}[:.]\d{2}|\d{1,2}\s*[ap]\.?m|\d{4}\s*h)/;
+// "An outage in your area" is the cut itself, not a reason for it.
+const BARE = /\b(?:an?|the|this|your|our|my|in|of|to|on|due|because|caused|by|current|ongoing|temporary|sudden|electricity|electrical|electric|power|light|supply|service|outages?|cuts?|blackouts?|interruptions?|interrupted|loss|area|areas|location|neighbou?rhood)\b/gi;
 /** Keeps only quotes that really are in the message, and works out the time each one gives. */
 export function settle(found, text, said, tz) {
   const body = flat(text), style24 = clockTimes(text).some((c) => c.h > 12 && !c.half) && !/\d\s*[ap]\.?m\b/i.test(text), whole = namedDays(text, said), out = [], seen = new Set();
   for (const f of Array.isArray(found) ? found : []) {
-    if (!f || !KINDS.includes(f.what) || typeof f.quote !== 'string') continue; const q = flat(f.quote); if (q.length < 3 || !body.includes(q) || seen.has(f.what)) continue; seen.add(f.what);
+    if (!f || !KINDS.includes(f.what) || typeof f.quote !== 'string') continue; const q = flat(f.quote); if (q.length < 3 || !body.includes(q) || seen.has(f.what) || (f.what === 'cause' && !/[\p{L}\d]/u.test(q.replace(BARE, '')))) continue; seen.add(f.what);
     const c = { what: f.what, quote: f.quote.trim().slice(0, 240), at: null, why: null };
     if (f.what !== 'cause') {
       const times = clockTimes(f.quote), days = namedDays(f.quote, said), t = times[0], i = body.indexOf(q); c.by = BY.test(body.slice(Math.max(0, i - 24), i) + q);

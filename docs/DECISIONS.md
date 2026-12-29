@@ -70,3 +70,9 @@ The builder does not want long waits. Behaviour is shown with short tests on the
 **Decision:** when nothing is happening now, the page tells the last cut of a minute or more, always in the past tense, and its window keeps a candle. The page says that an old phone in a socket is what reports, in every state. In the plug test, the large key to let the agent watch arrives only after the visitor has pulled the plug and put it back. The cuts can be read as plain data at `/cuts.csv`, and as a table without scripts.
 **Why:** a second fresh review found that with the home's phone away, the page looked switched off.
 **Consequences:** the tab icon is one window from the building: a candle, a lit room or a shutter, following the record. It is drawn once, in `web/words.js`.
+
+## D-017 · Fixes from the benchmark · 2026-12-29 · accepted
+**Decision:** while the home is quiet, the headline says what this does and the status moves to the line below. The second half of a double tap no longer skips the plug test. Naming the outage is not accepted as its cause. The builder makes the public Box link by hand, because the agent's permission lets it add files but not share or delete them.
+**Why:** each of these was found by using the live page as a judge would, or by reading the nearest projects.
+**Consequences:** tests and the comparison run on GitHub at every push.
+**Not doing:** sirens and text messages, which phone apps already do well.
