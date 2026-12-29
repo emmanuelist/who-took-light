@@ -13,7 +13,7 @@ const csv = (rows) => `${rows.map((r) => r.map((v) => (/[",\n]/.test(String(v ??
 export function papers({ home, list, readings, days, now }) {
   const at = new Intl.DateTimeFormat('en-GB', { timeZone: home.tz, dateStyle: 'medium', timeStyle: 'medium', hourCycle: 'h23' }), said = (t) => at.format(t), out = [];
   const all = cuts(list, now);
-  if (all.length) out.push({ name: 'Cuts.csv', body: csv([['Off from', 'Saw it go off', 'Off until', 'Saw it come back', 'Minutes without', 'Exact or at least'], ...all.map((c) => [said(c.from), c.startSeen ? 'yes' : 'no', c.to ? said(c.to) : 'still off', c.to ? (c.endSeen ? 'yes' : 'no') : '', c.to ? (c.ms / MIN).toFixed(1) : '', c.to ? (c.atLeast ? 'at least' : 'exact') : ''])]) });
+  if (all.length) out.push({ name: 'Cuts.csv', body: csv([['Off from', 'Saw it go off', 'Off until', 'Saw it come back', 'Minutes without', 'Exact or at least'], ...all.map((c) => [said(c.from), c.startSeen ? 'yes' : 'no', c.to ? said(c.to) : 'still off', c.to ? (c.endSeen ? 'yes' : 'no') : '', c.to ? (c.atLeast ? Math.floor(c.ms / MIN * 10) / 10 : c.ms / MIN).toFixed(1) : '', c.to ? (c.atLeast ? 'at least' : 'exact') : ''])]) });
   for (const d of days) {
     // The home sends its readings in order, so one from after midnight means the whole day has arrived. If the home stays silent, wait a day for it.
     if (now < d.to + HOLD || (now < d.to + DAY && !readings.some((r) => r.at >= d.to))) continue;

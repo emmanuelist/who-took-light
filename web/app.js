@@ -7,6 +7,8 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const fmt = (opts) => { let f; return (t) => (f ??= new Intl.DateTimeFormat('en-GB', { timeZone: R.home.tz, ...opts })).format(t); };
 const clock = fmt({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }), dayKey = fmt({ dateStyle: 'short' }), weekday = fmt({ weekday: 'short' }), full = fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const when = (t) => (dayKey(t) === dayKey(R.now) ? clock(t) : `${weekday(t)} ${clock(t)}`), longWhen = (t) => `${clock(t)} on ${full(t)}`;
+// "At least" only ever rounds down.
+const took = (c) => (!c.atLeast ? span(c.ms) : `at least ${c.ms < MIN ? `${Math.max(1, Math.floor(c.ms / 1000))}\u00a0sec` : span(Math.floor(c.ms / MIN) * MIN)}`);
 const span = (ms) => { const m = Math.round(ms / MIN), H = Math.floor(m / 60); return ms <= 0 ? '0\u00a0min' : m < 1 ? 'under a minute' : [H && `${H}\u00a0h`, (m % 60 || !H) && `${m % 60}\u00a0min`].filter(Boolean).join(' '); };
 
 const seen = () => (R && (R.state === 'on' || R.state === 'off') ? R.state : 'gap');
@@ -49,20 +51,20 @@ function tell() {
   if (R.state === 'never') word('No readings yet.', 'Waiting for the first one', '', ELSEWHERE);
   else if (R.state === 'quiet') word('Home went quiet.', `Last heard at ${when(R.heard)}`, `${span(R.now - R.heard)} ago`, 'The power, the internet or the phone could be off. We don\u2019t guess. If the phone kept watching, its readings will fill this in.');
   else if (R.state === 'off') word(w.off, `${R.sinceSeen ? 'Power off since' : 'Power was already off at'} ${when(R.since)}`, long, R.silent ? `Home has been silent since ${when(R.heard)}. Nobody has said the power is back.` : ELSEWHERE, w.lang);
-  else { const c = R.cuts[0], just = c?.to === R.since && c; word(just ? w.on : 'Power\u2019s on.', just ? `Power back at ${when(R.since)}` : `On since at least ${when(R.since)}`, just ? `Off for ${just.atLeast ? 'at least ' : ''}${span(just.ms)}` : long, ELSEWHERE, just ? w.lang : 'en'); }
+  else { const c = R.cuts[0], just = c?.to === R.since && c; word(just ? w.on : 'Power\u2019s on.', just ? `Power back at ${when(R.since)}` : `On since at least ${when(R.since)}`, just ? `Off for ${took(just)}` : long, ELSEWHERE, just ? w.lang : 'en'); }
 }
 
 // The record.
 const HEAD = '<thead><tr><th scope="col">Power went off</th><th scope="col">Came back</th><th scope="col">Time without</th></tr></thead>', table = (rows) => `<table>${HEAD}<tbody>${rows.join('')}</tbody></table>`;
 const quietly = (t) => `<p style="color:var(--soft)">${t}</p>`;
 function ledger() {
-  if (own || !R) return; const today = R.days[6], sum = (k) => R.days.reduce((s, d) => s + d[k], 0), any = R.state !== 'never', gone = R.cuts.some((c) => c.atLeast) ? 'at least ' : '';
+  if (own || !R) return; const today = R.days[6], sum = (k) => R.days.reduce((s, d) => s + d[k], 0), any = R.state !== 'never';
   $('place').textContent = R.home.place; $('watch').textContent = !any ? 'Not started' : R.now - R.heard < 3 * MIN ? 'Live from home' : `Last heard ${when(R.heard)}`; $('watch').classList.toggle('live', any && R.now - R.heard < 3 * MIN);
   $('rule').textContent = R.home.promise ? `This home was promised ${R.home.promise} hours of power a day.` : 'Every cut this home has seen in the last seven days. If we weren\u2019t watching, it says so.';
   $('today').textContent = span(today.on); $('todayt').textContent = `of power so far today.${today.gap > MIN ? ` Not recorded: ${span(today.gap)}.` : ''}`; $('panes').hidden = !R.home.promise;
   if (R.home.promise) { $('panes').style.setProperty('--n', R.home.promise); $('panes').innerHTML = Array.from({ length: R.home.promise }, (_, i) => `<i style="--f:${Math.max(0, Math.min(1, today.on / HOUR - i)).toFixed(2)}"></i>`).join(''); $('todayt').textContent += ' Each pane is one promised hour.'; }
   $('week').textContent = span(sum('off')); $('weekt').textContent = `without power in seven days. On for ${span(sum('on'))}. Not recorded: ${span(sum('gap'))}.`;
-  const rows = R.cuts.map((c) => `<tr><td>${c.startSeen ? when(c.from) : `By ${when(c.from)}<small>Already off when we looked</small>`}</td><td>${c.to === null ? 'Still off' : c.endSeen ? when(c.to) : `Not known<small>Last seen off ${when(c.to)}</small>`}</td><td>${c.atLeast ? 'at least ' : ''}${span(c.ms)}</td></tr>`), open = $('log').querySelector('details')?.open;
+  const rows = R.cuts.map((c) => `<tr><td>${c.startSeen ? when(c.from) : `By ${when(c.from)}<small>Already off when we looked</small>`}</td><td>${c.to === null ? 'Still off' : c.endSeen ? when(c.to) : `Not known<small>Last seen off ${when(c.to)}</small>`}</td><td>${took(c)}</td></tr>`), open = $('log').querySelector('details')?.open;
   $('log').innerHTML = rows.length ? table(rows.slice(0, 6)) + (rows.length > 6 ? `<details${open ? ' open' : ''}><summary>Show ${rows.length - 6} earlier</summary>${table(rows.slice(6))}</details>` : '') : quietly(any ? 'No cuts recorded so far.' : 'The first cut will appear here.');
   $('write').hidden = !R.cuts.length || $('sheet').open;
   const SAID = { on: 'Power on', off: 'Power off', quiet: 'Home went quiet' }; $('notes').hidden = !R.notices.length; $('noted').innerHTML = R.notices.slice(0, 6).map((n) => `<li><time datetime="${new Date(n.at).toISOString()}">${when(n.at)}</time><span>${SAID[n.state]}${n.woke ? '. The silence woke the agent.' : '.'}</span></li>`).join('');
@@ -90,11 +92,11 @@ const label = () => { $('snd').textContent = sound ? 'Sound is on' : 'Sound is o
 $('snd').onclick = () => { sound = !sound; try { localStorage.setItem('sound', sound ? 'on' : 'off'); } catch { /* the choice lasts for this visit only */ } if (sound) wakeSound(); else voice?.gain.setTargetAtTime(0, ac.currentTime, 0.02); label(); }; label();
 
 // The letter. Every figure comes from the record; hours nobody saw are never counted as cuts.
-function letter() { const plain = (ms) => span(ms).replaceAll('\u00a0', ' '), [c] = R.cuts, whole = R.days.filter((d) => d.full && d.on + d.off > 0), al = (k) => (k.atLeast ? 'at least ' : '');
+function letter() { const plain = (ms) => span(ms).replaceAll('\u00a0', ' '), [c] = R.cuts, whole = R.days.filter((d) => d.full && d.on + d.off > 0);
   const L = ['To: [Your electricity company]', 'Account or meter number: [Your number]', 'Address: [Your address]', '', 'Hello,', ''];
-  L.push(c.to === null ? `The power at my home ${c.startSeen ? 'went off' : 'was already off'} at ${longWhen(c.from)}. When I wrote this at ${longWhen(R.now)} it was still off.` : `The power at my home was off from ${longWhen(c.from)}${c.endSeen ? ` to ${longWhen(c.to)}` : ''}, ${al(c)}${plain(c.ms)} in all.`, '');
+  L.push(c.to === null ? `The power at my home ${c.startSeen ? 'went off' : 'was already off'} at ${longWhen(c.from)}. When I wrote this at ${longWhen(R.now)} it was still off.` : `The power at my home was off from ${longWhen(c.from)}${c.endSeen ? ` to ${longWhen(c.to)}` : ''}, ${took(c).replaceAll('\u00a0', ' ')} in all.`, '');
   if (R.home.promise && whole.length) L.push(`I was promised ${R.home.promise} hours a day. My record for the last ${whole.length === 1 ? 'full day' : `${whole.length} full days`}:`, '', ...whole.map((d) => `${d.date}: ${plain(d.on)} of power${d.gap > MIN ? `, ${plain(d.gap)} not recorded` : ''}`), '');
-  L.push(`Cuts on my record in the last 7 days (${R.cuts.length}):`, '', ...[...R.cuts].reverse().map((k) => `${longWhen(k.from)} to ${k.to === null ? 'now' : k.endSeen ? longWhen(k.to) : 'a time I did not record'}: ${al(k)}${plain(k.ms)}`), '', 'Please tell me:');
+  L.push(`Cuts on my record in the last 7 days (${R.cuts.length}):`, '', ...[...R.cuts].reverse().map((k) => `${longWhen(k.from)} to ${k.to === null ? 'now' : k.endSeen ? longWhen(k.to) : 'a time I did not record'}: ${took(k).replaceAll('\u00a0', ' ')}`), '', 'Please tell me:');
   ['What caused the latest cut, and the times you have for it.', ...(R.home.promise ? [`When supply will be back to the promised ${R.home.promise} hours a day.`] : ['Whether you expect more cuts here this week.']), 'The reference number for this complaint.'].forEach((q, i) => L.push(`${i + 1}. ${q}`));
   L.push('', 'How this was recorded: a phone plugged into a socket at home reports whether the socket has power. A separate service elsewhere keeps the record and notes when the home goes silent. Time that was not recorded is not counted as a cut. If your own times differ, please send them to me.', '', 'Thank you,', '[Your name]'); return L.join('\n'); }
 const blanks = () => { const v = $('letter').value, n = (v.match(/\[[^\]]+\]/g) || []).length; $('lnote').textContent = n ? `${n} ${n === 1 ? 'blank' : 'blanks'} to fill in, marked with [brackets]. Change anything you like.` : 'Every blank is filled in. Read it once more before you send it.'; $('mail').href = `mailto:?subject=${encodeURIComponent('Complaint about my power supply')}&body=${encodeURIComponent(v)}`; };
