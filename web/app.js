@@ -1,17 +1,11 @@
 // The page. Everything it says about the home comes from /api/record; everything it says about your own plug comes from your own device.
-const $ = (id) => document.getElementById(id), g = $('g'), cells = [], two = (n) => String(n).padStart(2, '0'), MIN = 60_000, HOUR = 60 * MIN;
+const $ = (id) => document.getElementById(id), g = $('g'), cells = [], two = (n) => String(n).padStart(2, '0'), { MIN, HOUR, span, took } = Words;
 const OF = location.pathname.match(/^\/at\/([\w-]{22})$/)?.[1]; // set when this is a visitor's own record
 let R = JSON.parse($('first').textContent), gone = !!R?.gone, live = null, own = null, days = [], nowH = 0, F = null, at = -1, lostAt = 0;
 if (gone) R = null;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-// Times are always the home's own clock.
-const fmt = (opts) => { let f; return (t) => (f ??= new Intl.DateTimeFormat('en-GB', { timeZone: R.home.tz, ...opts })).format(t); };
-const clock = fmt({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }), dayKey = fmt({ dateStyle: 'short' }), weekday = fmt({ weekday: 'short' }), full = fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-const when = (t) => (dayKey(t) === dayKey(R.now) ? clock(t) : `${weekday(t)} ${clock(t)}`), longWhen = (t) => `${clock(t)} on ${full(t)}`;
-// "At least" only ever rounds down.
-const took = (c) => (!c.atLeast ? span(c.ms) : `at least ${c.ms < MIN ? `${Math.max(1, Math.floor(c.ms / 1000))}\u00a0sec` : span(Math.floor(c.ms / MIN) * MIN)}`);
-const span = (ms) => { const m = Math.round(ms / MIN), H = Math.floor(m / 60); return ms <= 0 ? '0\u00a0min' : m < 1 ? 'under a minute' : [H && `${H}\u00a0h`, (m % 60 || !H) && `${m % 60}\u00a0min`].filter(Boolean).join(' '); };
+const clock = (t) => Words.clock(R, t), weekday = (t) => Words.weekday(R, t), when = (t) => Words.when(R, t), full = (t) => Words.fmt(R.home.tz, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(t), longWhen = (t) => `${clock(t)} on ${full(t)}`;
 
 const seen = () => (R && (R.state === 'on' || R.state === 'off') ? R.state : 'gap');
 // An hour seen only in part still shows what was seen: the shutter comes down over the rest.
@@ -58,15 +52,9 @@ addEventListener('scroll', () => F?.look(0.5, 0.3 + (scrollY / innerHeight) * 0.
 // The words.
 function word(h, since, len, why, lang = 'en') { $('phrase').textContent = h; $('phrase').lang = lang; $('since').textContent = since; $('len').textContent = len; $('heard').textContent = why; }
 const speak = () => { $('announce').textContent = [$('phrase'), $('since'), $('len'), $('heard')].map((e) => e.textContent).filter(Boolean).map((s) => (/[.!?]$/.test(s) ? s : `${s}.`)).join(' '); };
-const ELSEWHERE = OF ? 'A visitor\u2019s own device reports to this agent.' : 'An old phone in a wall socket at home reports to this agent.';
 function tell() {
-  if (gone) return word('This record has ended.', 'A visitor\u2019s plug is kept for one day at most', '', 'Then every reading is deleted. Nothing from it is left.');
-  if (!R) return word('Can\u2019t reach the agent.', 'Trying again', '', 'The record is safe where it is. This page just can\u2019t read it right now.');
-  const w = R.home.words, long = span(R.now - R.since);
-  if (R.state === 'never') word('No readings yet.', 'Waiting for the first one', '', ELSEWHERE);
-  else if (R.state === 'quiet') word(OF ? 'This plug went quiet.' : 'Home went quiet.', `Last heard at ${when(R.heard)}`, `${span(R.now - R.heard)} ago`, 'It could be the power, the internet or the phone. We don\u2019t guess.');
-  else if (R.state === 'off') word(w.off, `${R.sinceSeen ? 'Power off since' : 'Power was already off at'} ${when(R.since)}`, long, R.silent ? `${OF ? 'This plug' : 'Home'} has been silent since ${when(R.heard)}. Nobody has said the power is back.` : ELSEWHERE, w.lang);
-  else { const c = R.cuts[0], just = c?.to === R.since && c; word(just ? w.on : 'Power\u2019s on.', just ? `Power back at ${when(R.since)}` : `On since at least ${when(R.since)}`, just ? `Off for ${took(just)}` : long, ELSEWHERE, just ? w.lang : 'en'); }
+  if (!R && !gone) return word('Can\u2019t reach the agent.', 'Trying again', '', 'The record is safe where it is. This page just can\u2019t read it right now.');
+  const w = Words.tell(R, !!OF); word(w.phrase, w.since, w.len, w.heard, w.lang);
 }
 
 // The record.
@@ -78,11 +66,15 @@ function ledger() {
   $('rule').textContent = OF ? `A visitor asked the agent to watch this plug. Kept until ${when(R.guest.ends)} at the latest, then deleted.` : R.home.promise ? `This home was promised ${R.home.promise} hours of power a day.` : 'Every cut this home has seen in the last seven days. If we weren\u2019t watching, it says so.';
   $('today').textContent = span(today.on); $('todayt').textContent = `of power so far today.${today.gap > MIN ? ` Not recorded: ${span(today.gap)}.` : ''}`; $('panes').hidden = !R.home.promise;
   if (R.home.promise) { $('panes').style.setProperty('--n', R.home.promise); $('panes').innerHTML = Array.from({ length: R.home.promise }, (_, i) => `<i style="--f:${Math.max(0, Math.min(1, today.on / HOUR - i)).toFixed(2)}"></i>`).join(''); $('todayt').textContent += ' Each pane is one promised hour.'; }
-  $('week').textContent = span(sum('off')); $('weekt').textContent = `without power in seven days. On for ${span(sum('on'))}. Not recorded: ${span(sum('gap'))}.`;
+const days7 = R.days.filter((d) => d.on + d.off > 0), one = days7.length < 2, off = one ? today.off : sum('off'), missed = one ? 0 : days7.reduce((n, d) => n + d.gap, 0); // days nobody watched aren't counted as missed
+  $('week').textContent = span(off); $('weekt').textContent = one ? 'without power that we saw today.' : `without power since ${full(days7[0].from + 12 * HOUR).split(',')[0]}. On for ${span(sum('on'))}.${missed > MIN ? ` Not recorded: ${span(missed)}.` : ''}`;
   const rows = R.cuts.map((c) => `<tr><td>${c.startSeen ? when(c.from) : `By ${when(c.from)}<small>Already off when we looked</small>`}</td><td>${c.to === null ? 'Still off' : c.endSeen ? when(c.to) : `Not known<small>Last seen off ${when(c.to)}</small>`}</td><td>${took(c)}</td></tr>`), open = $('log').querySelector('details')?.open;
   const blip = R.cuts.map((c) => c.atLeast && c.ms < MIN && c.to !== null), main = rows.filter((_, i) => !blip[i]), rest = [...main.slice(5), ...rows.filter((_, i) => blip[i])], some = main.length > 5 ? 'more' : 'under a minute'; $('log').innerHTML = rows.length ? (main.length ? table(main.slice(0, 5)) : '') + (rest.length ? `<details${open || !main.length ? ' open' : ''}><summary>Show ${rest.length} ${some}</summary>${table(rest)}</details>` : '') : quietly(any ? 'No cuts recorded so far.' : 'The first cut will appear here.');
   $('write').hidden = !!OF || !R.cuts.length || $('sheet').open;
-  const SAID = { on: 'Power on', off: 'Power off', quiet: OF ? 'This plug went quiet' : 'Home went quiet', 'quiet-off': `${OF ? 'This plug' : 'Home'} went quiet with the power off` }; $('notes').hidden = !R.notices.length; $('noted').innerHTML = R.notices.slice(0, 6).map((n, i) => `<li><time datetime="${new Date(n.at).toISOString()}">${when(n.at)}</time><span>${n.state === 'off' && R.notices[i + 1]?.state === 'quiet-off' ? 'Heard again. Power still off' : SAID[n.state]}${n.woke ? '. The silence woke the agent.' : '.'}</span></li>`).join('');
+  // One line for each sighting, with the silence that followed it, newest first.
+  const whose = OF ? 'This plug' : 'Home', lines = []; for (const n of [...R.notices].reverse()) { const quiet = n.state.startsWith('quiet'), last = lines.at(-1); if (quiet && last && !last.quiet) last.quiet = n; else lines.push({ at: n.at, state: n.state, quiet: quiet ? n : null, again: n.state === 'off' && last?.quiet?.state === 'quiet-off' }); }
+  const mute = (n) => `${n.state === 'quiet-off' ? 'with the power still off' : ''}${n.woke ? `${n.state === 'quiet-off' ? '. ' : ''}The silence woke the agent` : ''}`;
+  $('notes').hidden = !lines.length; $('noted').innerHTML = lines.reverse().slice(0, 6).map((l) => { const q = l.quiet, alone = l.state.startsWith('quiet'), say = alone ? `${whose} went quiet` : l.again ? 'Heard again. Power still off' : l.state === 'on' ? 'Power on' : 'Power off', more = alone ? mute(q) : q ? `${whose} went quiet at ${when(q.at)}${q.woke ? '. The silence woke the agent' : ''}` : ''; return `<li><time datetime="${new Date(l.at).toISOString()}">${when(l.at)}</time><span class="sw"><i class="${alone ? 'c' : l.state === 'on' ? 'a' : 'b'}"></i></span><span><b>${say}</b>${more ? `<small>${more}.</small>` : ''}</span></li>`; }).join('');
   $('papers').hidden = !R.filed?.length; $('filed').innerHTML = (R.filed ?? []).map((f) => `<li><time datetime="${new Date(f.at).toISOString()}">${when(f.at)}</time><span>${f.name}${f.version < 2 ? '' : /^\d/.test(f.name) ? ', corrected' : `, updated ${f.version - 1} ${f.version > 2 ? 'times' : 'time'}`}</span></li>`).join('');
 }
 

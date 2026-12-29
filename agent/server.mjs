@@ -12,10 +12,12 @@ import { clean, settle, byWords, compare } from './claims.mjs';
 import { makeReader } from './reader.mjs';
 import { makeAlarm, onSprite } from './alarm.mjs';
 import { makeFiling, papers, FOLDER } from './filing.mjs';
+import '../web/words.js';
 
 const ROOT = dirname(import.meta.dirname);
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', woff2: 'font/woff2', svg: 'image/svg+xml', png: 'image/png', txt: 'text/plain; charset=utf-8' };
-const FILES = { '/home': 'home.html', '/home.js': 'home.js', '/plug': 'plug.html', '/plug.js': 'plug.js', '/card.png': 'card.png', '/llms.txt': 'llms.txt', '/fonts/shoulders.woff2': 'fonts/shoulders.woff2', '/fonts/alegreya-sans-500.woff2': 'fonts/alegreya-sans-500.woff2', '/fonts/alegreya-sans-800.woff2': 'fonts/alegreya-sans-800.woff2', '/': 'index.html', '/app.js': 'app.js', '/facade.js': 'facade.js' };
+const FILES = { '/home': 'home.html', '/home.js': 'home.js', '/plug': 'plug.html', '/plug.js': 'plug.js', '/card.png': 'card.png', '/llms.txt': 'llms.txt', '/fonts/shoulders-850.woff2': 'fonts/shoulders-850.woff2', '/fonts/alegreya-sans-500.woff2': 'fonts/alegreya-sans-500.woff2', '/fonts/alegreya-sans-800.woff2': 'fonts/alegreya-sans-800.woff2', '/': 'index.html' };
+const SCRIPTS = ['words.js', 'facade.js', 'app.js']; // these travel inside the page, so the first screen needs one answer and not four
 const squeeze = (b, q) => brotliCompressSync(b, { params: { [Z.BROTLI_PARAM_QUALITY]: q } }), takesBr = (q) => /\bbr\b/.test(q.headers['accept-encoding'] ?? '');
 const digest = (s) => createHash('sha256').update(s).digest();
 
@@ -25,6 +27,8 @@ export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log 
   const key = digest(secret), home = JSON.parse(readFileSync(join(data, 'home.json'), 'utf8'));
   const store = openStore(join(data, 'record.db'));
   const files = new Map(Object.entries(FILES).filter(([, f]) => existsSync(join(web, f))).map(([url, f]) => { const body = readFileSync(join(web, f)), font = f.endsWith('.woff2'); return [url, { body, small: font ? null : squeeze(body, 11), font, type: TYPES[f.split('.').pop()], tag: `"${createHash('sha256').update(body).digest('base64url').slice(0, 16)}"` }]; }));
+  const scripts = SCRIPTS.filter((f) => existsSync(join(web, f))).map((f) => readFileSync(join(web, f), 'utf8')), inline = scripts.map((s) => `<script>${s}</script>`).join('');
+  const POLICY = `default-src 'none'; script-src 'self'${scripts.map((s) => ` 'sha256-${digest(s).toString('base64')}'`).join('')}; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
   let open = 0, touched = -Infinity;
   const onFile = !!how.find || onSprite();
 
@@ -47,7 +51,11 @@ export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log 
 
   // The first screen arrives with the record already in it: no spinner, and it still says something without scripts.
   const safe = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-  const front = (html, v = main.view(), host = '') => { if (/^[\w.-]+(:\d+)?$/.test(host)) html = html.replace('<!--card-->', `<meta property="og:title" content="Who Took Light"><meta property="og:description" content="When the power goes, your router goes with it. This agent lives somewhere else, so it still notices."><meta property="og:type" content="website"><meta property="og:url" content="https://${host}/"><meta property="og:image" content="https://${host}/card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="An apartment block at night. One window, the current hour, is lit by a candle."><meta name="twitter:card" content="summary_large_image">`); if (!v) return html.replace('<!--phrase-->', 'This record has ended.').replace('id="first">null<', 'id="first">{"gone":true}<'); const h = v.home, says = { on: v.cuts[0]?.to === v.since ? h.words.on : 'Power\u2019s on.', off: h.words.off, quiet: v.guest ? 'This plug went quiet.' : 'Home went quiet.', never: 'No readings yet.' }[v.state]; return html.replace('<!--phrase-->', () => safe(says)).replace('id="first">null<', () => `id="first">${JSON.stringify(v).replace(/</g, '\\u003c')}<`); };
+  const front = (html, v = main.view(), host = '') => { if (/^[\w.-]+(:\d+)?$/.test(host)) html = html.replace('<!--card-->', `<meta property="og:title" content="Who Took Light"><meta property="og:description" content="When the power goes, your router goes with it. This agent lives somewhere else, so it still notices."><meta property="og:type" content="website"><meta property="og:url" content="https://${host}/"><meta property="og:image" content="https://${host}/card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="An apartment block at night. One window, the current hour, is lit by a candle."><meta name="twitter:card" content="summary_large_image">`);
+    const w = Words.tell(v), h = v && Words.hour(v), was = v ? v.days.findIndex((d) => d.on + d.off > 0) : -1, past = was < 0 ? 0 : 6 - was, put = { phrase: w.phrase, since: w.since, len: w.len, heard: w.heard, place: v?.home.place ?? '' };
+    for (const [k, t] of Object.entries(put)) html = html.replace(`<!--${k}-->`, () => safe(t)); if (v) html = html.replace('id="g"', `id="g" style="--tn:${Math.floor(h / 6) + 1};--tw:${Math.floor(h / 12) + 1};--past:${past};--any:${past ? 1 : 0};--all:${past > 5 ? 1 : 0}"`); // the building's own height, before it is built
+    return html.replace('id="first">null<', () => `id="first">${JSON.stringify(v ?? { gone: true }).replace(/</g, '\\u003c')}<`).replace('<!--scripts-->', () => inline);
+  };
   const send = (q, r, code, type, text) => { const br = text.length > 1000 && takesBr(q), out = br ? squeeze(text, 4) : Buffer.from(text); r.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', vary: 'accept-encoding', 'content-length': out.length, ...(br && { 'content-encoding': 'br' }) }); r.end(q.method === 'HEAD' ? undefined : out); };
   const json = (r, code, body) => send(r.req, r, code, 'application/json; charset=utf-8', JSON.stringify(body));
   const read = (q, max) => new Promise((ok, no) => { let n = 0; const parts = []; q.on('data', (d) => { n += d.length; if (n > max) { no(new BadBatch('Too much at once')); q.destroy(); } else parts.push(d); }); q.on('end', () => ok(Buffer.concat(parts).toString('utf8'))); q.on('error', no); });
@@ -55,7 +63,7 @@ export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log 
   const server = http.createServer(async (q, r) => {
     open++; r.on('close', () => { open--; touched = now(); });
     r.setHeader('x-content-type-options', 'nosniff'); r.setHeader('referrer-policy', 'no-referrer'); r.setHeader('x-frame-options', 'DENY');
-    r.setHeader('content-security-policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+    r.setHeader('content-security-policy', POLICY);
     try {
       const { pathname } = new URL(q.url, 'http://x');
       if (pathname === '/api/readings') {

@@ -63,3 +63,9 @@ test('the list of cuts keeps one from weeks ago', async (t) => {
   const a = makeServer({ data, now: () => clock.t, log() {}, filing: { find: async () => 'http://box', client: () => ({ folder: async () => '1', find: async () => null, create: async (_, name, body) => { sent.push(body); return { id: '7', sha1: 'x' }; } }) } }); t.after(() => a.store.close());
   a.store.save(batch(clock.t, [{ at: clock.t - 3 * MIN, kind: 'open', on: true }, { at: clock.t - 2 * MIN, kind: 'off', on: false }, { at: clock.t - MIN, kind: 'on', on: true }]), clock.t); clock.t += 30 * 86_400_000; await a.filing.nudge(); assert.match(sent[0], /1\.0,exact/); assert.equal(a.view().cuts.length, 0, 'the page still shows one week');
 });
+test('the first answer carries the words, the scripts and permission to run exactly those scripts', async (t) => {
+  const s = await start(t), r = await fetch(s.url), html = await r.text(), policy = r.headers.get('content-security-policy'), { createHash } = await import('node:crypto');
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]); assert.equal(scripts.length, 3);
+  for (const x of scripts) assert.ok(policy.includes(`'sha256-${createHash('sha256').update(x).digest('base64')}'`)); assert.ok(!/script-src[^;]*unsafe/.test(policy));
+  assert.match(html, /No readings yet\./); assert.match(html, /Waiting for the first one/); assert.ok(!/<!--(phrase|since|len|heard|place|scripts)-->/.test(html));
+});

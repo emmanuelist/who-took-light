@@ -2,18 +2,22 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08161d">
 <title>Who Took Light</title>
 <meta name="description" content="When the power goes, your router goes with it. This agent lives somewhere else, so it still notices.">
-<!--card--><link rel="icon" id="ico" href="data:,"><link rel="preload" href="/facade.js" as="script"><link rel="preload" href="/app.js" as="script"><link rel="preload" href="/fonts/alegreya-sans-500.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/shoulders.woff2" as="font" type="font/woff2" crossorigin>
+<!--card--><link rel="icon" id="ico" href="data:,"><link rel="preload" href="/fonts/alegreya-sans-500.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/shoulders-850.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/alegreya-sans-800.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Shoulders;src:url(/fonts/shoulders.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Shoulders;src:url(/fonts/shoulders-850.woff2);font-weight:850;font-display:swap}
 @font-face{font-family:Alegreya;src:url(/fonts/alegreya-sans-500.woff2);font-weight:500;font-display:swap}
 @font-face{font-family:Alegreya;src:url(/fonts/alegreya-sans-800.woff2);font-weight:800;font-display:swap}
+/* Stand-ins cut to the same widths, so nothing moves when the real fonts land */
+@font-face{font-family:Stand;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold");font-weight:850;size-adjust:80.5%;ascent-override:122.4%;descent-override:26.6%;line-gap-override:0%}
+@font-face{font-family:Stand;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold");font-weight:800;size-adjust:80.5%;ascent-override:111.8%;descent-override:37.3%;line-gap-override:0%}
+@font-face{font-family:Stand;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular");font-weight:500;size-adjust:86.7%;ascent-override:103.8%;descent-override:34.6%;line-gap-override:0%}
 :root{--night:#08161d;--night-2:#123039;--street:#050d11;--wall:#0f2026;--wall-foot:#0b181d;--wall-hi:#25414a;--power-on:#ffb53d;--power-off:#1a3038;--unrecorded:#62797d;--key:#f7ecd4;--key-lo:#c9b48b;--key-side:#8d7a55;--ink:#17120a;--soft:#a9c2c4;--line:#294149;--live:#7fe0c0;--gut:1rem;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%;background:var(--street);scrollbar-color:var(--unrecorded) var(--street)}
 ::selection{background:var(--key);color:var(--ink)}
-body{font:500 1.125rem/1.42 Alegreya,"Gill Sans",sans-serif;font-variant-numeric:lining-nums tabular-nums;color:var(--key);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{font:500 1.125rem/1.42 Alegreya,Stand,sans-serif;font-variant-numeric:lining-nums tabular-nums;color:var(--key);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit;text-underline-offset:.28em;text-decoration-thickness:1px}
 :focus-visible{outline:3px solid var(--key);outline-offset:4px}
-.disp{font-family:Shoulders,"Arial Narrow",sans-serif;font-weight:850}
+.disp{font-family:Shoulders,Stand,sans-serif;font-weight:850}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .scene{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;background:linear-gradient(var(--night),var(--night-2) 88%);display:grid;grid-template-rows:auto auto 1fr;overflow:clip}
@@ -37,15 +41,15 @@ h1{font-size:clamp(3.75rem,2.9rem + 3.6vw,6.75rem);line-height:.9;letter-spacing
 .why{color:var(--soft);max-width:38ch;margin-top:.125rem;text-wrap:pretty}
 .claim{max-width:36ch;margin-top:.625rem;font-size:1.1875rem;line-height:1.35;text-wrap:pretty}.zoom .claim{display:none}
 .extra{display:flex;flex-wrap:wrap;gap:0 1.25rem}
-.txt{appearance:none;border:0;background:none;padding:0;color:inherit;font:800 1em/1.2 Alegreya,"Gill Sans",sans-serif;min-height:2.75rem;cursor:pointer;text-decoration:underline;text-underline-offset:.28em;text-decoration-thickness:1px}
+.txt{appearance:none;border:0;background:none;padding:0;color:inherit;font:800 1em/1.2 Alegreya,Stand,sans-serif;min-height:2.75rem;cursor:pointer;text-decoration:underline;text-underline-offset:.28em;text-decoration-thickness:1px}
 .dock{position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;padding:.875rem var(--gut) calc(1rem + env(safe-area-inset-bottom));background:var(--street);border-top:1px solid var(--line)}
 
 /* The key: a steel plate, a side and a cap that travels */
-.key{appearance:none;border:0;cursor:pointer;font:850 1.5rem/1 Shoulders,"Arial Narrow",sans-serif;letter-spacing:.012em;color:var(--ink);padding:0 0 8px;border-radius:9px;background:linear-gradient(var(--key-lo),var(--key-side) 82%,#5d4f35);touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;--plate:6px}
+.key{appearance:none;border:0;cursor:pointer;font:850 1.5rem/1 Shoulders,Stand,sans-serif;letter-spacing:.012em;color:var(--ink);padding:0 0 8px;border-radius:9px;background:linear-gradient(var(--key-lo),var(--key-side) 82%,#5d4f35);touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;--plate:6px}
 .key::before{content:"";position:absolute;z-index:-1;inset:calc(var(--plate)*-1);border-radius:calc(9px + var(--plate)*.6);background:linear-gradient(#2c4b55,#14262d);box-shadow:inset 0 1px 0 #55747d,inset 0 -2px 3px #0009,0 10px 18px -6px #000c}
 .key{isolation:isolate;box-shadow:0 0 0 2px #03080a}
 .key>span{display:flex;align-items:center;justify-content:center;gap:.75rem;min-height:3.375rem;padding:.25rem 1rem;white-space:nowrap;border-radius:9px;text-align:start;background:linear-gradient(#fffaf0,var(--key) 34%,#ecdcb8);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #bda87a;transition:transform .16s var(--ease)}
-.key b{font-weight:inherit;display:block}.key small{display:block;font:500 .9375rem/1.1 Alegreya,sans-serif;letter-spacing:0;color:#51452c;margin-top:.125rem}
+.key b{font-weight:inherit;display:block}.key small{display:block;font:500 .9375rem/1.1 Alegreya,Stand,sans-serif;letter-spacing:0;color:#51452c;margin-top:.125rem}
 .key.slim>span{min-height:3rem;padding-inline:1.25rem}.key.slim{font-size:1.375rem}
 .key svg{width:1.75rem;height:1.75rem;flex:none}
 @media(hover:hover){.key:hover>span{transform:translateY(1px)}}.key:active>span{transform:translateY(6px);transition-duration:.05s}
@@ -64,6 +68,8 @@ h1{font-size:clamp(3.75rem,2.9rem + 3.6vw,6.75rem);line-height:.9;letter-spacing
 .sw{display:inline-flex;align-items:center;gap:.375rem;white-space:nowrap}.sw i{width:.875rem;height:.875rem;flex:none}
 .sw .a{background:var(--power-on)}.sw .b{background:var(--power-off);box-shadow:inset 0 0 0 1px var(--unrecorded)}.sw .c{background:repeating-linear-gradient(#93a8ab 0 2px,#2b4047 2px 4px)}.sw .d{background:linear-gradient(45deg,transparent 44%,var(--unrecorded) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--unrecorded) 44% 56%,transparent 56%);box-shadow:inset 0 0 0 1px var(--unrecorded)}
 .grid{position:relative;z-index:1;cursor:crosshair;padding-bottom:1.25rem;--D:18px;--T:3.25rem}
+/* Held open at its finished height until the windows are in: tn, tw are floors today, past is floors before today, any and all say whether there are some or six */
+.grid:empty{min-height:calc(var(--tn,3)*(var(--T) + 31px) + 74.5px + var(--past,0)*(var(--D) + 7px) + var(--any,0)*26px - var(--all,0)*51px)}
 .today{display:grid;grid-template-columns:repeat(var(--per,6),1fr);gap:0 10px}.today .w{height:var(--T)}
 .no{font-size:.875rem;line-height:1;color:var(--soft);text-align:center;padding:.4375rem 0 .625rem}.no.is{color:var(--key);font-weight:800}
 .past{display:grid;grid-template-columns:2.25rem repeat(24,1fr);gap:7px 3px;padding-top:.625rem;border-top:4px solid var(--wall-hi)}.past .w{height:var(--D)}
@@ -82,7 +88,7 @@ h1{font-size:clamp(3.75rem,2.9rem + 3.6vw,6.75rem);line-height:.9;letter-spacing
 .rec>p{color:var(--soft);max-width:44ch;margin-top:.75rem;text-wrap:pretty}
 .sum{display:grid;gap:1.75rem;margin-top:1.75rem}.sum .disp{font-size:clamp(2.25rem,2rem + 1vw,3rem);line-height:1;display:block;margin-bottom:.375rem}.sum span{color:var(--soft)}
 .panes{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;margin-top:.75rem;max-width:24rem}.panes i{height:2.25rem;background:linear-gradient(90deg,#ffcf7e,var(--power-on)) no-repeat 0/calc(var(--f)*100%) 100%,var(--power-off);box-shadow:inset 0 5px 5px -3px #0008,0 0 0 1px var(--line)}
-.sum b::first-letter{text-transform:uppercase}.offer{margin-top:1.25rem}.offer .key{margin:6px}.offer .why{margin-top:.625rem;max-width:44ch}.notes{margin-top:2.5rem}.notes h3{font:800 1.125rem/1.3 Alegreya,"Gill Sans",sans-serif}.notes ol{list-style:none;padding:0;margin-top:.5rem}.notes li{display:grid;grid-template-columns:7.5rem 1fr;gap:0 .75rem;padding:.5rem 0;border-bottom:1px solid var(--line);color:var(--soft)}.notes time{color:var(--key)}
+.sum b::first-letter{text-transform:uppercase}.offer{margin-top:1.25rem}.offer .key{margin:6px}.offer .why{margin-top:.625rem;max-width:44ch}.notes{margin-top:2.5rem}.notes h3{font:800 1.125rem/1.3 Alegreya,Stand,sans-serif}.notes ol{list-style:none;padding:0;margin-top:.5rem}.notes li{display:grid;grid-template-columns:7.5rem 1fr;gap:0 .75rem;padding:.5rem 0;border-bottom:1px solid var(--line);color:var(--soft)}.notes time{color:var(--key)}#noted li{grid-template-columns:4.75rem 1.25rem 1fr;align-items:baseline}#noted .sw{align-self:start;height:1.42em}#noted b{color:var(--key);font-weight:800;display:block}#noted small{font-size:1rem;display:block}
 table{width:100%;border-collapse:collapse;margin-top:2rem}
 th{font-weight:500;color:var(--soft);text-align:start}th,td{padding:.6875rem .75rem .6875rem 0;border-bottom:1px solid var(--line);vertical-align:top}
 th:last-child,td:last-child{text-align:end;padding-inline-end:0}td:last-child{font-weight:800}td small{display:block;font-size:.9375rem;color:var(--soft)}
@@ -96,11 +102,11 @@ dialog header{padding:1.25rem 1.25rem .75rem;display:grid;grid-template-columns:
 dialog header .txt{align-self:start;margin-top:-.375rem}
 .desk{overflow:auto;overscroll-behavior:contain;min-height:0;display:grid;grid-template-rows:auto 1fr;border-block:1px solid #cdbb94;background:#fffaf0}
 .told{padding:0 1.25rem;background:#efe2c4;border-bottom:1px solid #cdbb94}.told[open]{padding-bottom:1.25rem}.told summary{min-height:3.25rem}.told form{display:grid;gap:.625rem}.told .small{font-size:1rem;color:#51452c;max-width:none}.told p{max-width:none}
-.told textarea,.told input{width:100%;font:500 1.0625rem/1.45 Alegreya,"Gill Sans",sans-serif;font-variant-numeric:lining-nums tabular-nums;color:var(--ink);background:#fffaf0;border:1px solid #8d7a55;border-radius:3px;padding:.625rem .75rem}.told textarea{resize:vertical;min-height:6.5rem}.told ::placeholder{color:#6b5d3f;opacity:1}
+.told textarea,.told input{width:100%;font:500 1.0625rem/1.45 Alegreya,Stand,sans-serif;font-variant-numeric:lining-nums tabular-nums;color:var(--ink);background:#fffaf0;border:1px solid #8d7a55;border-radius:3px;padding:.625rem .75rem}.told textarea{resize:vertical;min-height:6.5rem}.told ::placeholder{color:#6b5d3f;opacity:1}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem}.row input{width:auto;min-height:2.75rem}.row .key{margin:6px 6px 6px auto}.key:disabled{opacity:.55;cursor:default}
 #asked{scroll-margin-top:1rem;margin-top:.75rem;font-weight:800}#asked:empty{display:none}#checks{list-style:none;padding:0}#checks li{padding:.75rem 0;border-top:1px solid #cdbb94;display:grid;gap:.125rem}#checks li:first-child{margin-top:.75rem}#checks b{font-weight:800}#checks q{color:#51452c}
 #checks .v{justify-self:start;font-weight:800;padding-inline-start:1.375rem;position:relative}#checks .v::before{content:"";position:absolute;left:0;top:.2em;width:.875rem;height:.875rem;border:2px solid var(--ink)}#checks .differs .v::before{background:var(--ink)}#checks .agrees .v::before{background:var(--power-on)}#checks .unknown .v::before{background:repeating-linear-gradient(#17120a 0 2px,#0000 2px 4px)}
-#letter{display:block;width:100%;min-height:min(30rem,48dvh);resize:none;border:0;border-radius:0;padding:1rem 1.25rem;background:#fffaf0;color:var(--ink);font:500 1.0625rem/1.5 Alegreya,"Gill Sans",sans-serif;font-variant-numeric:lining-nums tabular-nums;overscroll-behavior:contain}
+#letter{display:block;width:100%;min-height:min(30rem,48dvh);resize:none;border:0;border-radius:0;padding:1rem 1.25rem;background:#fffaf0;color:var(--ink);font:500 1.0625rem/1.5 Alegreya,Stand,sans-serif;font-variant-numeric:lining-nums tabular-nums;overscroll-behavior:contain}
 #letter:focus-visible{outline:3px solid #7a4a05;outline-offset:-3px}dialog :focus-visible{outline-color:#7a4a05}
 dialog footer{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;padding:1.125rem 1.25rem 1.25rem}dialog .key::before{background:linear-gradient(#4a5b60,#233238)}dialog .key>span{background:linear-gradient(#26343a,#17120a);color:var(--key);box-shadow:inset 0 1px 0 #5b6d73}dialog .key{background:linear-gradient(#0d0a06,#000)}
 #sent{position:absolute;inset:auto 0 100%;background:var(--ink);color:var(--key);font-weight:800;max-width:none}#sent:not(:empty){padding:.625rem 1.25rem}
@@ -114,7 +120,7 @@ dialog footer{position:relative;display:flex;flex-wrap:wrap;align-items:center;g
 @media(min-width:700px) and (max-width:1159px){
  :root{--gut:2rem}.scene{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr}.top,.site{grid-column:1/-1}.say{padding-top:2rem;padding-inline-end:0}
  .dock{position:static;align-self:end;background:none;border:0;grid-template-columns:auto;justify-items:start;gap:.5rem;padding:0 var(--gut) .25rem 1.5rem}
- .sign{font-size:2.5rem}.bldg{padding:1rem 1.5rem 0}.grid{--T:min(6.5rem,10vh);--D:26px}.no{font-size:1rem}.today{column-gap:16px}.lamp{display:none}.foot{padding-bottom:2.5rem}
+ .grid:empty{min-height:calc(var(--tn,3)*(var(--T) + 31px) + 60px + var(--past,0)*(var(--D) + 7px) + var(--any,0)*26px - var(--all,0)*30px)}.sign{font-size:2.5rem}.bldg{padding:1rem 1.5rem 0}.grid{--T:min(6.5rem,10vh);--D:26px}.no{font-size:1rem}.today{column-gap:16px}.lamp{display:none}.foot{padding-bottom:2.5rem}
 }
 @media(min-width:1160px){
  :root{--gut:3rem}body{font-size:1.1875rem}
@@ -129,7 +135,7 @@ dialog footer{position:relative;display:flex;flex-wrap:wrap;align-items:center;g
  .bldg::before{content:"";position:absolute;inset:-11px 100% 0 auto;width:44px;clip-path:polygon(0 26px,100% 0,100% 100%,0 100%);background:linear-gradient(90deg,#040a0d,#0a161b),#050c0f;box-shadow:inset 0 11px 0 #14272e}
  .keyline{font-size:1.0625rem;gap:0 1.5rem;padding:0 0 2.125rem}.keyline b{flex-basis:auto}
  .grid{--D:clamp(20px,3.5vh,34px);--T:clamp(84px,calc((56vh - var(--past)*(var(--D) + 9px))/2 - 2rem),148px);padding-bottom:1.5rem}
- .today{column-gap:14px}.no{font-size:1rem;padding:.5625rem 0 .9375rem}
+ .grid:empty{min-height:calc(var(--tw,2)*(var(--T) + 40px) + 68px + var(--past,0)*(var(--D) + 9px) + var(--any,0)*35px - var(--all,0)*37px)}.today{column-gap:14px}.no{font-size:1rem;padding:.5625rem 0 .9375rem}
  .past{grid-template-columns:3.25rem repeat(24,1fr);gap:9px 5px;padding-top:1rem;border-top-width:7px}.t,.dl{font-size:1.0625rem}
  .before{font-size:1.0625rem;padding-top:.875rem;border-top-width:7px}.claim{font-size:1.375rem;margin-top:1.125rem;max-width:30ch}
  .lamp{left:1.375rem}
@@ -143,12 +149,12 @@ dialog footer{position:relative;display:flex;flex-wrap:wrap;align-items:center;g
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important}}
 </style></head><body>
 <div class="scene" id="scene"><div class="sky"></div><div class="flood" id="flood"></div>
- <header class="top"><b id="place"></b><span class="watch" id="watch"></span></header>
- <main class="say"><h1 class="disp" id="phrase"><!--phrase--></h1><p class="lead"><span id="since"></span> <span id="len"></span></p><p class="why" id="heard"></p><p class="claim">When the power goes, your router goes with it. This agent lives somewhere else, so it still notices.</p><div class="extra" id="extra" hidden><button class="txt" id="also" type="button"></button><button class="txt" id="snd" type="button"></button></div><div class="offer" id="offer" hidden><button class="key slim" id="watchme" type="button"><span>Let the agent watch this plug</span></button><p class="why" id="offert">Then leave, and see if it notices. It keeps your readings for one day, then deletes them. No name, no email.</p></div><p class="sr" id="announce" aria-live="polite"></p></main>
+ <header class="top"><b id="place"><!--place--></b><span class="watch" id="watch"></span></header>
+ <main class="say"><h1 class="disp" id="phrase"><!--phrase--></h1><p class="lead"><span id="since"><!--since--></span> <span id="len"><!--len--></span></p><p class="why" id="heard"><!--heard--></p><p class="claim">When the power goes, your router goes with it. This agent lives somewhere else, so it still notices.</p><div class="extra" id="extra" hidden><button class="txt" id="also" type="button"></button><button class="txt" id="snd" type="button"></button></div><div class="offer" id="offer" hidden><button class="key slim" id="watchme" type="button"><span>Let the agent watch this plug</span></button><p class="why" id="offert">Then leave, and see if it notices. It keeps your readings for one day, then deletes them. No name, no email.</p></div><p class="sr" id="announce" aria-live="polite"></p></main>
  <div class="dock"><button class="key" id="try" type="button"><span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M9 2v6M17 2v6M5.500 9h15v4a7.500 6.500 0 0 1-15 0zM13 20v5"/></svg><span><b id="tryt">Try your own plug</b><small id="trys">Nothing gets switched off</small></span></span></button><a class="quiet" href="#record">The record</a></div>
  <div class="site"><p class="sign disp" role="img" aria-label="Who Took Light"><span><i style="--o:520;--n:60">W</i><i style="--o:470;--n:150">H</i><i style="--o:900;--n:110">O</i></span><span><i style="--o:580;--n:190">T</i><i style="--o:500;--n:90">O</i><i style="--o:1290;--n:240">O</i><i style="--o:660;--n:280">K</i></span><span><i style="--o:700;--n:130">L</i><i style="--o:550;--n:330">I</i><i style="--o:480;--n:220">G</i><i style="--o:620;--n:380">H</i><i style="--o:1700;--n:300">T</i></span></p><div class="bldg" id="b"><canvas id="gl" aria-hidden="true"></canvas>
   <div class="keyline"><b>Today, one window an hour</b><span class="sw"><i class="a"></i>Power on</span><span class="sw"><i class="b"></i>Power off</span><span class="sw"><i class="c"></i>Not recorded</span><span class="sw"><i class="d"></i>Later</span></div>
-  <input type="range" id="hour" min="0" max="167" aria-label="Read any hour of the last seven days"><div class="grid" id="g" aria-hidden="true"></div><span class="tag" id="tag" aria-hidden="true">Now</span></div></div>
+  <input type="range" id="hour" min="0" max="167" aria-label="Read any hour of the last seven days"><div class="grid" id="g" aria-hidden="true"></div><noscript><p class="before">The building needs JavaScript to light up. The words above are the record as it stands, and <a href="/api/record">every reading behind them is here</a>.</p></noscript><span class="tag" id="tag" aria-hidden="true">Now</span></div></div>
  <svg class="lamp" viewBox="0 0 272 320" preserveAspectRatio="xMinYMax meet" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></linearGradient><radialGradient id="pl"><stop stop-color="#ffc56b" stop-opacity=".5"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient><filter id="bl" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur stdDeviation="6"/></filter></defs><path class="beam" d="M97 46h34l84 268H13z" fill="url(#bm)" filter="url(#bl)"/><ellipse class="pool" cx="114" cy="318" rx="128" ry="17" fill="url(#pl)"/><path d="M26 320V56q0-26 26-26h48" fill="none" stroke="#040b0e" stroke-width="6"/><path d="M19 320h14v-40H19zM15 320h22v-5H15z" fill="#040b0e"/><path d="M88 38q4-17 26-17t26 17z" fill="#040b0e"/><path class="bulb" d="M96 38h36q-3 10-18 10t-18-10z"/></svg>
 </div>
 <div class="foot"><section class="rec" id="record" aria-labelledby="rh"><h2 class="disp" id="rh">The record</h2><p id="rule"></p><div class="sum"><div><b class="disp" id="today"></b><span id="todayt">of power so far today</span><div class="panes" id="panes" aria-hidden="true"></div></div><div id="weekbox"><b class="disp" id="week"></b><span id="weekt"></span></div></div><div class="write" id="write" hidden><button class="key slim" id="compose" type="button"><span>Write the complaint</span></button><p>Your record, as a letter you can check, change and send.</p></div><div class="side"><div class="log" id="log"></div><div class="notes" id="notes" hidden><h3>What the agent noticed, and when</h3><ol id="noted"></ol></div><div class="notes" id="papers" hidden><h3>Copies the agent filed in Box</h3><ol id="filed"></ol></div></div></section></div>
@@ -160,4 +166,4 @@ dialog footer{position:relative;display:flex;flex-wrap:wrap;align-items:center;g
  <textarea id="letter" aria-label="The letter. You can edit it" spellcheck="true"></textarea></div>
  <footer><button class="key slim" id="copy" type="button"><span>Copy the letter</span></button><button class="txt" id="send" type="button">Share it</button><a class="quiet" id="mail">Open in email</a><p id="sent" role="status"></p></footer></dialog>
 <script type="application/json" id="first">null</script>
-<script src="/facade.js" defer></script><script src="/app.js" defer></script></body></html>
+<!--scripts--></body></html>
