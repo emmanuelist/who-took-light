@@ -50,3 +50,13 @@ The builder does not want long waits. Behaviour is shown with short tests on the
 **Why:** a model that misreads can then leave something out, but it can't invent a claim, set a time or change the record.
 **Amends D-009:** a model call can now start from the public page, but only from a press, at most 40 a day and three at once. Emails, links, long numbers and names in the greeting are removed first. Other names can't be recognised reliably, so the page asks people to leave them out and says that whoever runs the model may keep the text. The agent doesn't store the message.
 **Consequences:** when no model is free, a simple word-reader for plain English takes over and the page says so. A vague time ("9:15" with no morning or evening) is never guessed: the letter asks the company to say which.
+
+## D-013 · The building has a floor for every day it was watched · 2026-12-29 · accepted
+**Decision:** today gets big windows with the hour under each. Earlier days are floors below, added only once a day has been recorded. An hour seen only in part shows what was seen under a shutter that is partly down.
+**Why:** on a new home, seven full days of shutters hid the few hours that mattered. Now the page starts small and honest and grows.
+**Consequences:** a home watched for one day has one tall building of today, and one line saying nobody was watching before.
+
+## D-014 · The first screen travels in one answer · 2026-12-29 · accepted
+**Decision:** the agent writes the opening words into the page and puts the scripts inside it. The browser may run exactly those scripts, named by their fingerprints, and nothing else inline.
+**Why:** on a slow line the building used to wait for more files and then push the page around. Now it appears with the words and nothing moves.
+**Consequences:** the wording lives in one file, `web/words.js`, used by the agent and the page.

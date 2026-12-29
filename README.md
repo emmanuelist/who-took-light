@@ -4,7 +4,9 @@
 
 [Live page](https://whotooklight-caqt3.sprites.app) · [How it decides](#how-it-decides) · [What it can't do](#what-it-cant-do) · [Run it yourself](#run-it-yourself)
 
-![The test home's page on 29 December 2026 at 15:06. The power had gone off at 15:03 and then the phone stopped watching, so the page says "Home went quiet" instead of guessing.](docs/images/quiet.png)
+![A flat block at night. The headline says They've taken light, power off since 15:03. One window, the current hour, is lit by a candle.](docs/images/cut.png)
+
+*A minute after a real cut in Lagos on 29 December 2026, drawn from that day's readings. Shutters are hours nobody was watching.*
 
 "They've taken light" is what people say in Lagos when the electricity goes. Most homes then have only their memory of it: when it went, when it came back, how often it happens. The things that could have kept a record, like the router and the smart plug, lost power too.
 
@@ -76,7 +78,7 @@ Everything claimed here, with what's proven and what isn't, is in [docs/EVIDENCE
 Node 26, no packages to install.
 
 ```sh
-npm test                                   # 65 tests, no keys, no network
+npm test                                   # 66 tests, no keys, no network
 
 mkdir -p data && openssl rand -hex 24 > data/key
 echo '{"place":"My home","tz":"Europe/London","promise":null,"words":{"on":"Power’s back.","off":"Power’s out.","lang":"en"}}' > data/home.json
