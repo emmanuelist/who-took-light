@@ -5,11 +5,16 @@
 | C-1 | When the power goes, your router goes with it. This agent lives somewhere else, so it still notices. | page description, package.json | E-002 | qualified: shown on a test Sprite with a stand-in charger, not yet in a real home | 2026-12-29 |
 | C-2 | Hours nobody saw are never counted as cuts | the letter | E-001 | verified | 2026-12-29 |
 | C-4 | The agent checks the company's message against the record, and the comparison goes into the letter | the letter | E-007 | verified on the test home's record; not yet on a real company's message about a cut at the real home | 2026-12-29 |
+| C-5 | The silence woke the agent after about two and a half minutes; times filled in later were within 15 ms | README | E-002 | verified on a test Sprite with a pretend charger | 2026-12-29 |
+| C-6 | Files in Box match what the agent sent | README | E-005 | verified | 2026-12-29 |
+| C-7 | Visitors can link a device, and their readings are deleted within 24 hours or on request | README | E-006, `npm test` | verified; the 24-hour limit by test only | 2026-12-29 |
+| C-8 | The README's steps run from a clean clone, 65 tests, no packages | README | clean clone, 2026-12-29 15:07 WAT | verified | 2026-12-29 |
 | C-3 | A phone in a wall socket at home reports to the agent | public page | E-004 | qualified: about six minutes so far, start and end of the cut not seen | 2026-12-29 |
 
 ## Proofs
 | # | Date | What | Proof |
 |---|---|---|---|
+| E-009 | 2026-12-29 | A real power cut, seen as it began: off at 15:03:08 WAT, noticed at 15:03:11, reported by a real phone until 15:05. The page then left the front, so what follows isn't known yet | the test home's record on the Sprite |
 | E-001 | 2026-12-29 | Record rules, refusals, resends, wrong clocks, alarm | `npm test`: 19 of 19 |
 | E-007 | 2026-12-29 | Company messages read by a free model on the test Sprite in 2.6 to 3.8 s: exact quotes, times compared by the agent's own code, an instruction hidden in a message ignored. The two fallback models only answered "busy", so a real answer from them is unverified | docs/evidence/E-007-claims.txt, `npm test`: 65 of 65 |
 | E-008 | 2026-12-29 | The device page loses no reading when sends overlap, and a short absence isn't reported as silence. Both failed before the fix | `test/device.test.mjs`, 3 of 3 |

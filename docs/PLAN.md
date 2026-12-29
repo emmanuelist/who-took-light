@@ -30,5 +30,5 @@ Deadline source: https://fly.io/hackmas/ (11:59 PM Pacific, Jan 1). The opening 
 ### M4, needs people or accounts
 - [ ] Card on the Fly account so the demo stays up through judging, Jan 4 to 7 (builder)
 - [ ] Public GitHub repo (builder's go-ahead)
-- [ ] Font licence files (SIL OFL) added beside the fonts
+- [x] Font licence files (SIL OFL) added beside the fonts
 - [ ] A native speaker checks any Spanish before it is used
