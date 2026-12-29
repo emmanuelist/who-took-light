@@ -5,7 +5,7 @@ Checked facts about what this depends on.
 - `sprite-env suspend --wake-after <ms>` works from inside a Sprite. The process carries on where it was.
 - Idle timeout is 10 s at the lowest, 30 s by default. A running service does not keep a Sprite awake; an open request does.
 - `sprite-env automation create NAME --cron ... --exec --after sleep_if_woken -- cmd` runs on a schedule. One minute at most.
-- Free plan: 3 Sprites, $1 of credit without a card, expiring 7 days after sign-up. $5 a month with a card. No hard spending cap past that.
+- Free plan: 3 Sprites, $1 of credit without a card, expiring 7 days after sign-up. $5 a month with a card. Going past the $5 moves the account to Developer, and the whole month is then billed from the first cent (docs.fly.io/about/free-plan, read 2026-12-29). Each Sprite can have its own monthly cap: `fly sprites spend-limit set <sprite> <usd>`. At the cap it stops, and its page answers 503, until the cap is raised or the UTC month ends. Outbound data and cold storage don't count towards it.
 - New Sprites are private. `fly sprites config update -s NAME --url-auth public` opens the `http` service.
 
 ## Connectors (list read from our account, 2026-12-29)
