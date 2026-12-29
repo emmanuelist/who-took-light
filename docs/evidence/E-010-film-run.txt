@@ -1,0 +1,17 @@
+E-010 · A visitor's plug, filmed from both ends · 29 December 2026, 17:25 to 17:29 WAT
+Test Sprite. PRETEND CHARGER: a script said "unplugged". The internet cut, the agent, its alarm and every time below are real.
+The second screen stopped asking while the device was silent, as a background tab does.
+Words copied from the two pages while they were being filmed. The visitor link was deleted with the page's own button afterwards and answered 410.
+
+Device, just after "unplugged":
+  Power off | Last heard by the agent at 17:26
+Public page, 2.2 seconds after "unplugged":
+  Power’s out. | Power off since 17:26 | under a minute | A visitor’s own device reports to this agent. | When the power goes, your router goes with it. This agent lives somewhere else, so it still notices.
+Device, internet cut:
+  You’ve disappeared | The agent last heard from you at 17:26:07. It should notice at about 17:28:38. Stay away until then.
+Device, back online:
+  It noticed at 17:28:43 | Your silence woke it up. When you came back, this device filled in what it missed: power off at 17:26:07, back at 17:28:46.
+What the agent noticed, and when:
+  17:29:04 | Power on. | 17:28:43 | You went quiet with the power off. The silence woke the agent. | 17:26:07 | Power off. | 17:25:44 | Power on.
+Public page, after:
+  Power’s back. | Power back at 17:28 | Off for 3 min | A visitor’s own device reports to this agent. | When the power goes, your router goes with it. This agent lives somewhere else, so it still notices.

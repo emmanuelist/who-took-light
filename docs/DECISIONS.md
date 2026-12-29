@@ -76,3 +76,8 @@ The builder does not want long waits. Behaviour is shown with short tests on the
 **Why:** each of these was found by using the live page as a judge would, or by reading the nearest projects.
 **Consequences:** tests and the comparison run on GitHub at every push.
 **Not doing:** sirens and text messages, which phone apps already do well.
+
+## D-018 · The film shows the product, not drawings of it · 2026-12-29 · accepted
+**Decision:** the 68-second film is replaced by one of 85 seconds, made from the current page: the real cut on the whole page, a visitor's phone and its public page side by side in one real run, the record, the letter and the Box file. Only the socket, the phone's body, a shutter over the closed screen and the Box folder are drawn, and the labels say so.
+**Why:** the builder felt the first film undersold the work. It never showed the whole page once.
+**Consequences:** every spoken line is also on screen, for people watching without sound. If a public Box link is made, the drawn folder can be swapped for the real page.

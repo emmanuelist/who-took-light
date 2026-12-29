@@ -1,10 +1,10 @@
 # State
-_Last verified: 2026-12-29 16:45 WAT_
+_Last verified: 2026-12-29 17:45 WAT_
 
 **Thesis:** When the power goes, your router goes with it. This agent lives somewhere else, so it still notices.
 **Milestone:** M1 · Walking skeleton (due 2026-12-30T08:55Z) · **Deadline:** 2027-01-02T07:59Z
-**Next action:** the builder posts the film, then sends the form with the link to the post.
-**Needs the builder:** a card on the Fly account so the demo stays up while judges look; the phone back on the real home's page; the post and the form; exact supply band.
+**Next action:** the builder watches the new 85-second film with sound, posts it, then sends the form with the link to the post.
+**Needs the builder:** a card on the Fly account so the demo stays up while judges look; the phone back on the real home's page; a public Box link to the list of cuts, for the page; the post and the form; exact supply band.
 
 ## Works (verified this session)
 | What | Checked by | Evidence |
@@ -16,6 +16,7 @@ _Last verified: 2026-12-29 16:45 WAT_
 | Filing the record in Box | real Box account, copies compared | E-005 |
 | Silence wakes the agent, then true times fill in | real Sprite, stand-in charger | E-002 |
 | Public page in every state, 320 to 1440 px: a floor for each day watched, words and building in one answer, no layout jumps | rendered locally on test records, and audited live on the real home | page check, kept private for now |
+| A visitor's plug, filmed from both ends: pulled, silent, agent woken, true times filled in | test Sprite, pretend charger | E-010 |
 | Fixes from two fresh reviews: fair comparing, the last cut told when nothing is happening, our own icon | tests, live page | D-015, D-016 |
 
 ## Deployed
@@ -33,5 +34,5 @@ _Last verified: 2026-12-29 16:45 WAT_
 - A real phone for longer than eight minutes, and what the charger reads at 100%
 - A full day sheet in Box, an answer from the two fallback AI models, running cost
 - A real message from a real company about a cut at the real home
-- The sound, by ear; a screen reader
+- The new film's sound, by ear (a speech checker heard every line correctly); a screen reader
 
