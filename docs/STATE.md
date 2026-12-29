@@ -1,9 +1,9 @@
 # State
-_Last verified: 2026-12-29 15:20 WAT_
+_Last verified: 2026-12-29 15:58 WAT_
 
 **Thesis:** When the power goes, your router goes with it. This agent lives somewhere else, so it still notices.
 **Milestone:** M1 · Walking skeleton (due 2026-12-30T08:55Z) · **Deadline:** 2027-01-02T07:59Z
-**Next action:** the film, then a fresh review of the whole page, then the post and the form.
+**Next action:** finish the film with the new page, a second fresh review, then the post and the form.
 **Needs the builder:** a card on the Fly account so the demo stays up while judges look; the phone back on the real home's page; the post and the form; exact supply band.
 
 ## Works (verified this session)
@@ -15,7 +15,8 @@ _Last verified: 2026-12-29 15:20 WAT_
 | Company message checked against the record, and put in the letter | test Sprite, real free model | E-007 |
 | Filing the record in Box | real Box account, copies compared | E-005 |
 | Silence wakes the agent, then true times fill in | real Sprite, stand-in charger | E-002 |
-| Public page in every state, 320 to 1440 px, live updates | rendered locally on test records | page check, kept private for now |
+| Public page in every state, 320 to 1440 px: a floor for each day watched, words and building in one answer, no layout jumps | rendered locally on test records, and audited live on the real home | page check, kept private for now |
+| Fixes from a first fresh review: D-015 | tests, live page | D-015 |
 
 ## Deployed
 | What | Where | Checked |
@@ -26,6 +27,8 @@ _Last verified: 2026-12-29 15:20 WAT_
 | Design page, for the phone check | https://plug-spike-caqt3.sprites.app/block | 2026-12-29 |
 
 ## Not checked
+- The new page on a real phone, by the builder
+- Silence waking the agent at the real home: only on the test home, with a pretend charger
 - The end of a real cut, seen by the phone
 - A real phone for longer than eight minutes, and what the charger reads at 100%
 - A full day sheet in Box, an answer from the two fallback AI models, running cost
