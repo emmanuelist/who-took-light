@@ -85,3 +85,7 @@ The builder does not want long waits. Behaviour is shown with short tests on the
 ## D-019 · A home silent for over a week is still a known home · 2026-12-29 · accepted
 **Decision:** when the last week holds no readings, the page reads the older record, and says when the home was last heard with a date and the number of days. It used to say "No readings yet", which was false.
 **Why:** the entry may stand untouched until the results, so the page was checked one, four and eight days ahead.
+
+## D-020 · No card on the Fly account · 2026-12-29 · accepted
+**Decision:** the builder chose not to add a card. Fly's free credit ends seven days after sign-up, so the live page may stop before the results.
+**Consequences:** the README links the film, the real cut's readings and the steps to run it, so the claim can still be checked without the live page.

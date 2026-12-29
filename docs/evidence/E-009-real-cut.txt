@@ -1,0 +1,21 @@
+E-009 · A real power cut, seen as it began · Lagos, 29 December 2026
+A real phone in a real wall socket, reporting over the internet to the test home's Sprite. Nothing here was simulated.
+Copied from the agent's own database, every reading there was. Times are WAT (UTC+1). The page's session names are left out.
+
+At the phone    Reading   Power          Reached the agent   Delay
+14:59:11.512    open      on             14:59:12.200        0.7 s
+14:59:20.979    hidden    not watching   14:59:22.961        2.0 s
+15:01:44.050    open      on             15:01:45.897        1.8 s
+15:01:49.412    hidden    not watching   15:01:50.142        0.7 s
+15:01:51.395    open      on             15:01:53.216        1.8 s
+15:02:49.797    beat      on             15:02:51.626        1.8 s
+15:03:08.558    off       off            15:03:11.122        2.6 s   <- the cut
+15:03:49.798    beat      off            15:03:51.596        1.8 s
+15:04:49.803    beat      off            15:04:50.532        0.7 s
+15:05:12.773    hidden    not watching   15:05:13.485        0.7 s   <- the page left the front
+
+What the agent wrote down: power off, since 15:03:08, noticed at 15:03:11. Then quiet, since 15:05:12.
+What the record says: off at 15:03, end not known, last seen off at 15:05, at least 2 min.
+
+What this doesn't show: when the power came back, because nobody was watching by then. The phone still had an internet
+connection during the cut, so this is not a case of silence waking the agent. For that, see E-002 and E-010.

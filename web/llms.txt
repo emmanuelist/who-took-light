@@ -2,11 +2,13 @@
 
 > When the power goes, your router goes with it. This agent lives somewhere else, so it still notices.
 
-An old phone in a wall socket at home reports to an agent on a Fly.io Sprite. The agent puts its own Sprite to sleep with an alarm set for when the next reading is overdue, so silence wakes it. It keeps three states only: power on, power off, not recorded. It files finished days in the household's own Box account and compares what the electricity company said with the record.
+An old phone in a wall socket at home reports to an agent on a Fly.io Sprite. The agent puts its own Sprite to sleep with an alarm set for when the next reading is overdue, so silence wakes it. It keeps three states only: power on, power off, not recorded. It files the list of cuts in the household's own Box account, compares what the electricity company said with the record, and drafts the complaint.
 
 - [Live page](/): one real home in Lagos
 - [The record as data](/api/record): everything the page shows
+- [Film](https://x.com/emmanuelcesc/status/2137960775620940284)
 - [Code, evidence and limits](https://github.com/emmanuelist/who-took-light)
 
+Made for: Fly.io Hack-mas 2026.
 Runs on: a Fly.io Sprite, with the Box connector and a Custom API connector (OpenRouter, free models).
 Limits: one real home so far, watched for short periods. The home device needs Chrome, Edge or Samsung Internet. It can't say why the power went off.

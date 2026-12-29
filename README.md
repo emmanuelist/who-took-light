@@ -4,11 +4,26 @@
 
 [![test](https://github.com/emmanuelist/who-took-light/actions/workflows/test.yml/badge.svg)](https://github.com/emmanuelist/who-took-light/actions/workflows/test.yml)
 
-[Live page](https://whotooklight-caqt3.sprites.app) · [How it decides](#how-it-decides) · [What it can't do](#what-it-cant-do) · [Run it yourself](#run-it-yourself)
+[Live page](https://whotooklight-caqt3.sprites.app) · [Film](https://x.com/emmanuelcesc/status/2137960775620940284) · [Proof](#proof) · [How it decides](#how-it-decides) · [What it can't do](#what-it-cant-do) · [Run it yourself](#run-it-yourself)
 
 ![A flat block at night. The headline says They've taken light, power off since 15:03. One window, the current hour, is lit by a candle.](docs/images/cut.png)
 
 *A minute after a real cut in Lagos on 29 December 2026, drawn from the test home's readings that day. Shutters are hours nobody was watching.*
+
+## At a glance
+
+| | |
+|---|---|
+| **What it is** | An agent that notices power cuts from outside the home, keeps an honest record of them, and drafts the complaint |
+| **Who it's for** | Anyone whose power goes off, and who may one day have to show when |
+| **Made for** | [Fly.io Hack-mas 2026](https://fly.io/hackmas/). The first commit is from 29 December 2026 |
+| **Runs on** | A Fly.io Sprite, which sleeps between readings |
+| **Sprites connectors** | **Box**, for the household's own copy of the record, and a **Custom API** connector to OpenRouter |
+| **AI model** | Free models only, for one job: finding the claims in a company's message. It works without one |
+| **Try it** | On the [live page](https://whotooklight-caqt3.sprites.app), with your own charger. No account, no power cut needed |
+| **If the live page is offline** | Watch the [film](https://x.com/emmanuelcesc/status/2137960775620940284), read the [real cut's readings](docs/evidence/E-009-real-cut.txt), or [run it yourself](#run-it-yourself) |
+
+## Why
 
 "They've taken light" is what people say in Lagos when the electricity goes. Most homes then have only their memory of it: when it went, when it came back, how often it happens. The things that could have kept a record, like the router and the smart plug, lost power too.
 
@@ -16,7 +31,21 @@ That record can matter. In Great Britain, a home cut off more than four times in
 
 So the watcher shouldn't live in the house. An old phone stays plugged into a wall socket and tells an agent on a [Fly.io Sprite](https://fly.io/sprites) whether it's charging. If the socket goes dead, the phone says so. If the whole home goes silent, **the silence is what wakes the agent**.
 
+```mermaid
+flowchart LR
+  P["Old phone in a wall socket<br/>at home"] -- "charging, or not" --> S["Agent on a Fly.io Sprite<br/>somewhere else"]
+  S -- "sets an alarm, then sleeps" --> A(["Next reading is late"])
+  A -- "the silence wakes it" --> S
+  S -- "Box connector" --> B["The household's own Box"]
+  S -- "Custom API connector" --> M["Free AI model<br/>finds the company's claims"]
+  S --> W["Public page, record and letter"]
+```
+
 ## See it for yourself
+
+[![A phone says Power off. Beside it, that phone's public page says Power's out, with a candle in the current hour's window.](docs/images/both-ends.jpg)](https://x.com/emmanuelcesc/status/2137960775620940284)
+
+*From the [film](https://x.com/emmanuelcesc/status/2137960775620940284): a visitor's phone, and the page the agent serves for it. A real run on a Sprite, with a pretend charger.*
 
 1. **Open the [live page](https://whotooklight-caqt3.sprites.app).** It's a real home in Lagos. Each window in the building is one hour: lit, dark, or shuttered when nobody was watching.
 2. **Press "Try your own plug"** on a laptop or Android phone in Chrome, Edge or Samsung Internet. Pull your charger and your window goes dark.
@@ -78,7 +107,9 @@ The Box and OpenRouter keys never touch the Sprite: the connectors hold them.
 
 | Claim | Evidence |
 |---|---|
+| A real power cut in Lagos: a real phone saw the socket die at 15:03:08, and the agent knew 2.6 seconds later | [E-009](docs/evidence/E-009-real-cut.txt) |
 | Power and internet cut together: the silence woke the agent after about two and a half minutes, and the start and end times filled in later were within 15 milliseconds. A real Sprite, with a pretend charger | [E-002](docs/evidence/E-002-silence.txt) |
+| A plug pulled, then silence: the sleeping agent was woken by it, and the true times filled in. Filmed from both ends, with a pretend charger | [E-010](docs/evidence/E-010-film-run.txt) |
 | Files in Box match what the agent sent, byte for byte | [E-005](docs/evidence/E-005-box.txt) |
 | A visitor leaves, the agent notices, and everything is deleted on request | [E-006](docs/evidence/E-006-visitor.txt) |
 | A free model quotes the company's message exactly, and ignores an instruction hidden in it | [E-007](docs/evidence/E-007-claims.txt) |
