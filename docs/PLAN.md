@@ -29,6 +29,6 @@ Deadline source: https://fly.io/hackmas/ (11:59 PM Pacific, Jan 1). The opening 
 - [ ] Band and promised hours confirmed (builder)
 ### M4, needs people or accounts
 - [ ] Card on the Fly account so the demo stays up through judging, Jan 4 to 7 (builder)
-- [ ] Public GitHub repo (builder's go-ahead)
+- [x] Public GitHub repo: https://github.com/emmanuelist/who-took-light
 - [x] Font licence files (SIL OFL) added beside the fonts
 - [ ] A native speaker checks any Spanish before it is used
