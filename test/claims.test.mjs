@@ -58,3 +58,14 @@ test('when the first free model is busy, the others are asked, and only then doe
   await new Promise((ok) => s.listen(0, '127.0.0.1', ok)); t.after(() => { s.closeAllConnections(); s.close(); }); const base = `http://127.0.0.1:${s.address().port}`;
   assert.deepEqual(await askModel(base, 'hello'), { claims: [], model: 'z-ai/glm' }); assert.deepEqual(asked, [['nvidia', { enabled: false }], ['z-ai', { effort: 'low' }]]); up = false; await assert.rejects(askModel(base, 'hello'), /No model answered \(429\)/);
 });
+test('a time nobody was watching up to is never called a contradiction', () => {
+  // Off when first seen at 10:08, watched until 10:14, then nobody until 11:20.
+  const patchy = [...watched([[at(10), at(11)]], at(10, 8), at(10, 14)), ...watched([[at(11), at(12)]], at(11, 20), at(11, 21))];
+  for (const [w, q] of [['went_off', 'at 10:30am'], ['came_back', 'at 10:45am']]) assert.equal(check(w, q, patchy, at(16)).verdict, 'unknown', w);
+  assert.match(check('went_off', 'at 10:30am', patchy, at(16)).letter, /already off by 10:08 on 29 December\. I have no readings for part of the time in between\. Is this the same cut\?/);
+  // A cut seen to start, then the phone stops watching. Their later time might be a second cut.
+  const left = watched([[at(15, 3), at(16)]], at(14), at(15, 5)), c = check('went_off', 'at 3:30pm', left, at(17)); left.push({ at: at(15, 6), session: 'a', got: at(15, 6), kind: 'hidden', on: null });
+  const d = check('went_off', 'at 3:30pm', left, at(17)); assert.equal(d.verdict, 'unknown'); assert.match(d.text, /saw it go off at 15:03 on 29 December, 27 min earlier\. Nobody was watching/); assert.equal(c.verdict, 'unknown', 'nor does silence after it');
+  // Seen coming back, then a gap, then their time.
+  const back = [...watched([[at(9), at(10)]], at(8), at(10, 20)), ...watched([], at(11, 30), at(12))]; assert.equal(check('came_back', 'at 11am', back, at(12)).verdict, 'unknown'); assert.equal(check('came_back', 'at 10:18am', back, at(12)).verdict, 'differs', 'watched all the way');
+});

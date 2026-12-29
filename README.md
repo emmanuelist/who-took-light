@@ -6,7 +6,7 @@
 
 ![A flat block at night. The headline says They've taken light, power off since 15:03. One window, the current hour, is lit by a candle.](docs/images/cut.png)
 
-*A minute after a real cut in Lagos on 29 December 2026, drawn from that day's readings. Shutters are hours nobody was watching.*
+*A minute after a real cut in Lagos on 29 December 2026, drawn from the test home's readings that day. Shutters are hours nobody was watching.*
 
 "They've taken light" is what people say in Lagos when the electricity goes. Most homes then have only their memory of it: when it went, when it came back, how often it happens. The things that could have kept a record, like the router and the smart plug, lost power too.
 
@@ -16,7 +16,7 @@ So the watcher shouldn't live in the house. An old phone stays plugged into a wa
 
 1. **Open the [live page](https://whotooklight-caqt3.sprites.app).** It's a real home in Lagos. Each window in the building is one hour: lit, dark, or shuttered when nobody was watching.
 2. **Press "Try your own plug"** on a laptop or Android phone in Chrome, Edge or Samsung Internet. Pull your charger and your window goes dark.
-3. **Let the agent watch your device**, then close the page for three minutes. Come back and see when it noticed you were gone. Your readings are deleted within 24 hours, or as soon as you ask.
+3. **Let the agent watch your device**, then close the page, and any other page of this site, for three minutes. Come back and see when it noticed you were gone. Your readings are deleted within 24 hours, or as soon as you ask.
 4. **Press "Write the complaint"** and paste what the electricity company said. The agent puts their times next to the record.
 
 You can check the record without trusting this page:
@@ -40,6 +40,12 @@ curl -s https://whotooklight-caqt3.sprites.app/api/record
 - **An end nobody saw is "at least".** If the power came back while the phone was off, the letter says "at least 2 h", rounded down.
 - **The rules set the facts, not an AI.** They're in [`agent/record.mjs`](agent/record.mjs). A model is only used to find the claims in the company's message, and it has to quote them word for word. A quote that isn't in the message is thrown away.
 - **Corrections don't replace a filed day.** If late readings change it, the corrected copy goes in beside the first.
+
+## What's different here
+
+Watching the power with an old phone on a charger is not a new idea. In Ukraine, [SvitloBot](https://svitlobot.in.ua/), a volunteer project by students, does it for whole neighbourhoods. After a few minutes without a signal it reports the power as off, and [its rules](https://svitlobot.in.ua/rules) say that a phone losing its internet can be read the same way. That's a sensible choice for a fast warning.
+
+This agent is built for a record you can argue with, so it makes the other choice. Silence is "not recorded" until the phone comes back and fills in what really happened. A time the company gives is only called wrong if somebody was watching from one time to the other. Then it helps you write the letter.
 
 ## Built on Sprites
 
@@ -78,7 +84,7 @@ Everything claimed here, with what's proven and what isn't, is in [docs/EVIDENCE
 Node 26, no packages to install.
 
 ```sh
-npm test                                   # 66 tests, no keys, no network
+npm test                                   # 68 tests, no keys, no network
 
 mkdir -p data && openssl rand -hex 24 > data/key
 echo '{"place":"My home","tz":"Europe/London","promise":null,"words":{"on":"Power’s back.","off":"Power’s out.","lang":"en"}}' > data/home.json

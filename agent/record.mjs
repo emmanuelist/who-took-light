@@ -96,12 +96,12 @@ export function week(list, now, tz) {
   });
 }
 
-/** What to say right now. `quiet` means we have not heard from the home, so we do not know. */
+/** What to say right now. `quiet` means we have not heard from the home, so we do not know. `left` means the device itself said it was no longer watching. */
 export function present(list, readings, now) {
-  const last = list.at(-1), heard = newestPage(readings).filter((r) => r.at <= now).at(-1)?.at ?? null;
+  const last = list.at(-1), word = newestPage(readings).filter((r) => r.at <= now).at(-1), heard = word?.at ?? null;
   if (!last) return { state: 'never', since: null, sinceSeen: false, heard };
   const silent = heard !== null && now - heard > HOLD;
   const state = last.state === 'gap' ? 'quiet' : last.state;
-  return { state, since: last.from, sinceSeen: last.startSeen, heard, silent, before: state === 'quiet' ? (list.at(-2)?.state ?? null) : null };
+  return { state, since: last.from, sinceSeen: last.startSeen, heard, silent, before: state === 'quiet' ? (list.at(-2)?.state ?? null) : null, left: state === 'quiet' && word.on === null };
 }
 export { HOUR };

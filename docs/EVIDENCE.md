@@ -8,7 +8,8 @@
 | C-5 | The silence woke the agent after about two and a half minutes; times filled in later were within 15 ms | README | E-002 | verified on a test Sprite with a pretend charger | 2026-12-29 |
 | C-6 | Files in Box match what the agent sent | README | E-005 | verified | 2026-12-29 |
 | C-7 | Visitors can link a device, and their readings are deleted within 24 hours or on request | README | E-006, `npm test` | verified; the 24-hour limit by test only | 2026-12-29 |
-| C-8 | The README's steps run from a clean clone, 66 tests, no packages | README | clean clone, 2026-12-29 15:07 WAT; one test added since | verified for 65, re-run before submitting | 2026-12-29 |
+| C-8 | The README's steps run from a clean clone, 68 tests, no packages | README | clean clone, 2026-12-29 15:07 WAT; three tests added since | verified for 65, re-run before submitting | 2026-12-29 |
+| C-9 | SvitloBot, by students in Ukraine, reports the power as off after a few minutes without a signal, and its rules say lost internet can be read the same way | README | svitlobot.in.ua, /faq and /rules, read 2026-12-29 | verified | 2026-12-29 |
 | C-3 | A phone in a wall socket at home reports to the agent | public page | E-004 | qualified: about six minutes so far, start and end of the cut not seen | 2026-12-29 |
 
 ## Proofs

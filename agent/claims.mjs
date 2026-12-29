@@ -1,7 +1,7 @@
 // What the electricity company said, held against the record.
 // An AI model may only point at words in their message, and must quote them exactly. This file turns quoted words into a time
 // and compares it with the record. A quote that isn't in the message is thrown away, so a model can't invent a claim.
-import { atWall, cuts, stretches, present } from './record.mjs';
+import { atWall, cuts, stretches, present, HOLD } from './record.mjs';
 
 const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR, NEAR = 5 * MIN, REACH = 3 * HOUR;
 export const KINDS = ['went_off', 'came_back', 'expected_back', 'planned_from', 'planned_to', 'cause'];
@@ -77,6 +77,8 @@ export function compare(claims, readings, now, tz) {
   const list = stretches(readings, now + 1), all = cuts(list, now), heard = present(list, readings, now).heard ?? 0, say = long(tz), at = (t) => list.find((s) => s.from <= t && t < s.to)?.state ?? 'gap';
   // While a home is silent its cut is still open, but nobody has seen it off since the last word.
   const seenOff = (c) => (c.to === null ? Math.min(now, Math.max(heard, c.from)) : c.to), steady = (t) => [-NEAR, 0, NEAR].every((d) => t + d > now || at(t + d) === 'on');
+  // Two times can only contradict each other if somebody was watching from one to the other. Otherwise they may be two different cuts.
+  const blind = (a, b) => !(list[0]?.from <= a) || b - Math.max(a, heard) > HOLD || list.some((s) => s.state === 'gap' && Math.min(s.to, b) - Math.max(s.from, a) > HOLD), UNSURE = 'Nobody was watching for part of the time in between, so these could be two different cuts.', ASK = 'I have no readings for part of the time in between. Is this the same cut?';
   return claims.map((c) => {
     if (c.what === 'cause') return { ...c, verdict: 'cause', text: 'The record can\u2019t say why the power went off.', letter: `You gave the cause as \u201c${c.quote.replace(/^(due to|because of|caused by)\s+/i, '').replace(/[.,;]+$/, '')}\u201d.` };
     const done = (verdict, text, letter = null) => ({ ...c, verdict, text, letter });
@@ -89,12 +91,13 @@ export function compare(claims, readings, now, tz) {
     if (!pick) return none();
     if (start) {
       const d = pick.from - T, told = c.what === 'planned_from' ? `You planned to switch off at ${theirs}` : `You say the power went off at ${theirs}`;
-      if (pick.startSeen) return Math.abs(d) <= NEAR ? done('agrees', `The record saw it go off at ${say(pick.from)}.`) : done('differs', `The record saw it go off at ${say(pick.from)}, ${gap(d)} ${d < 0 ? 'earlier' : 'later'}.`, `${told}. My record shows it went off at ${say(pick.from)}, ${gap(d)} ${d < 0 ? 'earlier' : 'later'}.`);
+      const agree = pick.startSeen && Math.abs(d) <= NEAR; if (!agree && (pick.startSeen || d < -NEAR) && blind(Math.min(T, pick.from), Math.max(T, pick.from))) return done('unknown', `The record ${pick.startSeen ? 'saw it go off at' : 'has it already off by'} ${say(pick.from)}, ${gap(d)} ${d < 0 ? 'earlier' : 'later'}. ${UNSURE}`, `${told}. My record shows it ${pick.startSeen ? 'went off at' : 'was already off by'} ${say(pick.from)}. ${ASK}`);
+      if (pick.startSeen) return agree ? done('agrees', `The record saw it go off at ${say(pick.from)}.`) : done('differs', `The record saw it go off at ${say(pick.from)}, ${gap(d)} ${d < 0 ? 'earlier' : 'later'}.`, `${told}. My record shows it went off at ${say(pick.from)}, ${gap(d)} ${d < 0 ? 'earlier' : 'later'}.`);
       return d < -NEAR ? done('differs', `It was already off by ${say(pick.from)}, before the time they give.`, `${told}. My record shows it was already off by ${say(pick.from)}.`) : done('unknown', `The power was already off when the watching began at ${say(pick.from)}, so the start wasn\u2019t seen.`);
     }
     const last = seenOff(pick), told = c.what === 'came_back' ? `You say the power came back ${when}` : c.what === 'expected_back' ? `You expected the power back ${when}` : `You planned to finish ${when}`;
-    if (last > T + NEAR && pick.from < T + NEAR) return done('differs', pick.endSeen && pick.to !== null ? `It was still off. The record saw it come back at ${say(pick.to)}, ${gap(last - T)} later.` : `It was still off at ${say(last)}, ${gap(last - T)} after the time they give.`, pick.endSeen && pick.to !== null ? `${told}. My record shows it came back at ${say(pick.to)}, ${gap(last - T)} later.` : `${told}. My record shows it was still off at ${say(last)}.`);
-    if (pick.to !== null && pick.endSeen) return Math.abs(pick.to - T) <= NEAR ? done('agrees', `The record saw it come back at ${say(pick.to)}.`) : last < T ? (c.by || c.what !== 'came_back') ? done('agrees', `The record saw it come back at ${say(pick.to)}, before the time they give.`) : done('differs', `The record saw it come back at ${say(pick.to)}, ${gap(T - last)} earlier.`, `${told}. My record shows it came back at ${say(pick.to)}.`) : none();
+    if (last > T + NEAR && pick.from <= T) return done('differs', pick.endSeen && pick.to !== null ? `It was still off. The record saw it come back at ${say(pick.to)}, ${gap(last - T)} later.` : `It was still off at ${say(last)}, ${gap(last - T)} after the time they give.`, pick.endSeen && pick.to !== null ? `${told}. My record shows it came back at ${say(pick.to)}, ${gap(last - T)} later.` : `${told}. My record shows it was still off at ${say(last)}.`);
+    if (pick.to !== null && pick.endSeen) return Math.abs(pick.to - T) <= NEAR ? done('agrees', `The record saw it come back at ${say(pick.to)}.`) : last < T ? (c.by || c.what !== 'came_back') ? done('agrees', `The record saw it come back at ${say(pick.to)}, before the time they give.`) : blind(last, T) ? done('unknown', `The record saw it come back at ${say(pick.to)}, ${gap(T - last)} earlier. ${UNSURE}`, `${told}. My record shows it came back at ${say(pick.to)}. ${ASK}`) : done('differs', `The record saw it come back at ${say(pick.to)}, ${gap(T - last)} earlier.`, `${told}. My record shows it came back at ${say(pick.to)}.`) : none();
     return at(T) === 'on' ? done('unknown', `The power was on at ${theirs}, but the record didn\u2019t see the moment it came back.`) : done('unknown', `Nobody was watching when it came back. The record last saw it off at ${say(last)}.`);
   });
 }

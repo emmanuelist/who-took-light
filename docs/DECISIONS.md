@@ -60,3 +60,8 @@ The builder does not want long waits. Behaviour is shown with short tests on the
 **Decision:** the agent writes the opening words into the page and puts the scripts inside it. The browser may run exactly those scripts, named by their fingerprints, and nothing else inline.
 **Why:** on a slow line the building used to wait for more files and then push the page around. Now it appears with the words and nothing moves.
 **Consequences:** the wording lives in one file, `web/words.js`, used by the agent and the page.
+
+## D-015 · Fixes from a fresh review · 2026-12-29 · accepted
+**Decision:** a time the company gives is called different only if somebody was watching from that time to the one on the record. Otherwise the letter gives both times and asks if it is the same cut. When the phone itself says it is leaving, the page says what was last seen and does not call it silence. The letter leads with the latest cut of a minute or more.
+**Why:** a reviewer showed that "differs" could be wrong when nobody was watching in between.
+**Consequences:** some messages that E-007 shows as "differs" may now read "can't be compared". The README names SvitloBot and says what this does differently.

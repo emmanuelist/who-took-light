@@ -53,3 +53,7 @@ test('hours follow the home clock, including a clock change', () => {
   assert.equal(atWall(2027, 3, 28, 12, 'Europe/London') - atWall(2027, 3, 28, 0, 'Europe/London'), 11 * 60 * MIN);
 });
 test('one missed beat is not silence', () => { const l = stretches([r(0, 'open', true), r(2.4, 'beat', true)], T + 3 * MIN); assert.deepEqual(l.map((s) => s.state), ['on']); assert.ok(HOLD > 2 * MIN); });
+test('a phone that says it is leaving is told apart from one that falls silent', () => {
+  const on = [r(0, 'open', true), r(1, 'beat', true)], went = [...on, { ...r(1.5, 'hidden', true), on: null }], say = (rs, now) => present(stretches(rs, now), rs, now);
+  assert.equal(say(went, T + 60 * MIN).left, true); assert.equal(say(on, T + 60 * MIN).left, false); assert.equal(say(on, T + 60 * MIN).state, 'quiet'); assert.equal(say(on, T + 1.2 * MIN).left, false);
+});
