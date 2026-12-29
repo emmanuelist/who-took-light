@@ -31,16 +31,6 @@ That record can matter. In Great Britain, a home cut off more than four times in
 
 So the watcher shouldn't live in the house. An old phone stays plugged into a wall socket and tells an agent on a [Fly.io Sprite](https://fly.io/sprites) whether it's charging. If the socket goes dead, the phone says so. If the whole home goes silent, **the silence is what wakes the agent**.
 
-```mermaid
-flowchart LR
-  P["Old phone in a wall socket<br/>at home"] -- "charging, or not" --> S["Agent on a Fly.io Sprite<br/>somewhere else"]
-  S -- "sets an alarm, then sleeps" --> A(["Next reading is late"])
-  A -- "the silence wakes it" --> S
-  S -- "Box connector" --> B["The household's own Box"]
-  S -- "Custom API connector" --> M["Free AI model<br/>finds the company's claims"]
-  S --> W["Public page, record and letter"]
-```
-
 ## See it for yourself
 
 [![A phone says Power off. Beside it, that phone's public page says Power's out, with a candle in the current hour's window.](docs/images/both-ends.jpg)](https://x.com/emmanuelcesc/status/2137960775620940284)
