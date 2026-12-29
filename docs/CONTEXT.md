@@ -13,7 +13,7 @@ Checked facts about what this depends on.
 - Box is `available` (OAuth, scope `root_readwrite`, api.box.com). Not connected yet (checked 2026-12-29 09:55 WAT). The gateway takes 32 MB per request.
 - `GET http://sprite.internal/v1/gateway/list` returns `available`, `restricted` and `connections`; add `?provider=box` for that provider's notes, which work before it is connected. Fly's note for Box: "Use /2.0 for the Box API and /upload for direct uploads on this connection URL." Our exact upload path, `/upload/files/content`, is **unverified** until a real upload succeeds.
 - Box through the gateway cannot delete or share. Access covers the whole account, not one folder. In an upload, `attributes` must come before `file`.
-- OpenRouter is **not** offered on this account, although the docs describe it. Claude, Anthropic, OpenAI, Gemini, Ollama and others are.
+- OpenRouter is **not** offered as a ready connector on this account, although the docs describe it. It goes in as a Custom API with base `https://openrouter.ai/api/v1` (not tried yet). Free models: 20 requests a minute, 50 a day with under 10 credits ever bought (OpenRouter limits page, 2026-12-29). Claude, Anthropic, OpenAI, Gemini, Ollama and others are.
 
 ## Browsers
 - `navigator.getBattery()`: Chrome, Edge, Samsung Internet, over HTTPS. Not Safari or current Firefox.

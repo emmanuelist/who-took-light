@@ -31,3 +31,8 @@ Node's own server, SQLite and test runner cover everything so far. Less to break
 **Decision:** once a day is over, the agent files that day's sheet and the raw readings behind it. The list of all cuts is filed again whenever it changes. The day sheet carries the SHA-1 of its readings file, so the two can be checked against each other. Each home has its own folder.
 **Why:** the copy sits in the builder's own account, outside the agent, and the connector gives the agent no way to delete it.
 **Consequences:** nothing on the page says "filed" until Box has confirmed the file. An upload waiting or failing never delays a reading.
+
+## D-009 · Free AI models only, through OpenRouter · 2026-12-29 · accepted
+**Decision:** no money is spent on models. The agent uses OpenRouter's free models (IDs ending in `:free`), added to Fly as a Custom API connector.
+**Consequences:** 20 requests a minute and 50 a day, so model calls start from the home's side and never from a page visit. Free models can be slow or withdrawn: the agent tries a second one, and the plain letter written from the record always works with no model at all. Names, addresses and meter numbers are never sent to a model.
+**Alternatives:** Grok has no free version on OpenRouter.
