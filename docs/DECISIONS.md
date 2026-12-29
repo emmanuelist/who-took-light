@@ -26,3 +26,8 @@ The public page shows the real home only. Days before recording began show as no
 
 ## D-007 · No dependencies · 2026-12-29 · accepted
 Node's own server, SQLite and test runner cover everything so far. Less to break, less to audit.
+
+## D-008 · What goes to Box, and when · 2026-12-29 · accepted
+**Decision:** once a day is over, the agent files that day's sheet and the raw readings behind it. The list of all cuts is filed again whenever it changes. The day sheet carries the SHA-1 of its readings file, so the two can be checked against each other. Each home has its own folder.
+**Why:** the copy sits in the builder's own account, outside the agent, and the connector gives the agent no way to delete it.
+**Consequences:** nothing on the page says "filed" until Box has confirmed the file. An upload waiting or failing never delays a reading.

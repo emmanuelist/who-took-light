@@ -7,6 +7,7 @@ import { brotliCompressSync, constants as Z } from 'node:zlib';
 import { openStore, BadBatch } from './store.mjs';
 import { stretches, cuts, week, present, HOLD } from './record.mjs';
 import { makeAlarm, onSprite } from './alarm.mjs';
+import { makeFiling, papers, FOLDER } from './filing.mjs';
 
 const ROOT = dirname(import.meta.dirname), DAY = 86_400_000;
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', woff2: 'font/woff2', svg: 'image/svg+xml', png: 'image/png' };
@@ -14,13 +15,14 @@ const FILES = { '/home': 'home.html', '/home.js': 'home.js', '/fonts/shoulders.w
 const squeeze = (b, q) => brotliCompressSync(b, { params: { [Z.BROTLI_PARAM_QUALITY]: q } }), takesBr = (q) => /\bbr\b/.test(q.headers['accept-encoding'] ?? '');
 const digest = (s) => createHash('sha256').update(s).digest();
 
-export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log = console.log }) {
+export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log = console.log, filing: how = {} }) {
   mkdirSync(data, { recursive: true });
   const secret = readFileSync(join(data, 'key'), 'utf8').trim(); if (secret.length < 24) throw new Error('The key file is missing or too short. Make one with: openssl rand -hex 24');
   const key = digest(secret), home = JSON.parse(readFileSync(join(data, 'home.json'), 'utf8'));
   const store = openStore(join(data, 'record.db'));
   const files = new Map(Object.entries(FILES).filter(([, f]) => existsSync(join(web, f))).map(([url, f]) => { const body = readFileSync(join(web, f)), font = f.endsWith('.woff2'); return [url, { body, small: font ? null : squeeze(body, 11), font, type: TYPES[f.split('.').pop()], tag: `"${createHash('sha256').update(body).digest('base64url').slice(0, 16)}"` }]; }));
   let open = 0;
+  const onFile = !!how.find || onSprite();
 
   // One millisecond ahead, so a reading from this very instant already counts.
   const look = (t) => { const rs = store.readings(t - 8 * DAY), list = stretches(rs, t + 1); return { rs, list, is: present(list, rs, t) }; };
@@ -29,7 +31,11 @@ export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log 
   /** When the next reading is overdue. Null once the silence has been noticed: nothing more to wait for. */
   const due = () => { const t = now(), { is } = look(t); if (is.heard === null) return null; const at = is.heard + HOLD + 1000; if (t < at) return at; const last = store.lastNotice(); return last?.state === is.state ? null : at; };
 
-  const view = () => { const t = now(), { list, is } = look(t); return { home: { place: home.place, tz: home.tz, words: home.words, promise: home.promise ?? null }, now: t, ...is, days: week(list, t, home.tz), cuts: cuts(list, t).filter((c) => c.to === null || t - c.to < 7 * DAY).reverse(), notices: store.notices(12) }; };
+  // Filing reads the whole record, not only the week on show, so the list of cuts never loses an old one.
+  // One folder per home: a test home can never land among a real home's papers.
+  const filing = makeFiling({ store, now, log, every: 55_000, folder: `${FOLDER}, ${home.place}`, ...how, gather: () => { const t = now(), rs = store.readings(0), list = stretches(rs, t + 1); return papers({ home, list, readings: rs, days: week(list, t, home.tz), now: t }); } });
+
+  const view = () => { const t = now(), { list, is } = look(t); return { home: { place: home.place, tz: home.tz, words: home.words, promise: home.promise ?? null }, now: t, ...is, days: week(list, t, home.tz), cuts: cuts(list, t).filter((c) => c.to === null || t - c.to < 7 * DAY).reverse(), notices: store.notices(12), filed: store.filings(6) }; };
 
   // The first screen arrives with the record already in it: no spinner, and it still says something without scripts.
   const safe = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -48,11 +54,11 @@ export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log 
         if (q.method !== 'POST') return json(r, 405, { error: 'Send readings with POST' });
         const given = q.headers['x-key']; if (typeof given !== 'string' || !timingSafeEqual(digest(given), key)) return json(r, 403, { error: 'This link is missing its key' });
         let body; try { body = JSON.parse(await read(q, 200_000)); } catch (e) { if (e instanceof BadBatch) throw e; throw new BadBatch('Not readable'); }
-        const fresh = store.save(body, now()); notice(); const { is } = look(now());
+        const fresh = store.save(body, now()); notice(); if (onFile) filing.nudge(); const { is } = look(now());
         return json(r, 200, { saved: fresh, heard: is.heard, state: is.state });
       }
       if (q.method !== 'GET' && q.method !== 'HEAD') return json(r, 405, { error: 'Not allowed' });
-      if (pathname === '/api/record') return json(r, 200, view());
+      if (pathname === '/api/record') { if (onFile) filing.nudge(); return json(r, 200, view()); } // the quarter-hourly look-in lands here, so a silent home still gets filed
       const f = files.get(pathname); if (!f) return json(r, 404, { error: 'Nothing here' });
       if (pathname === '/') return send(q, r, 200, f.type, front(f.body.toString('utf8')));
       r.setHeader('etag', f.tag); r.setHeader('cache-control', f.font ? 'public, max-age=31536000, immutable' : 'no-cache'); r.setHeader('vary', 'accept-encoding'); if (pathname === '/home') r.setHeader('x-robots-tag', 'noindex');
@@ -61,7 +67,7 @@ export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log 
       r.writeHead(200, { 'content-type': f.type, 'content-length': out.length }); r.end(q.method === 'HEAD' ? undefined : out);
     } catch (e) { if (r.headersSent) return r.destroy(); if (e instanceof BadBatch) return json(r, 400, { error: e.message }); console.error('request failed:', e); json(r, 500, { error: 'Something broke on our side. Your readings are still on the device.' }); }
   });
-  return { server, store, view, notice, due, busy: () => open > 0 };
+  return { server, store, view, notice, due, filing, busy: () => open > 0 || filing.busy() };
 }
 
 if (import.meta.main) {

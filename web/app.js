@@ -66,6 +66,7 @@ function ledger() {
   $('log').innerHTML = rows.length ? table(rows.slice(0, 6)) + (rows.length > 6 ? `<details${open ? ' open' : ''}><summary>Show ${rows.length - 6} earlier</summary>${table(rows.slice(6))}</details>` : '') : quietly(any ? 'No cuts recorded so far.' : 'The first cut will appear here.');
   $('write').hidden = !R.cuts.length || $('sheet').open;
   const SAID = { on: 'Power on', off: 'Power off', quiet: 'Home went quiet' }; $('notes').hidden = !R.notices.length; $('noted').innerHTML = R.notices.slice(0, 6).map((n) => `<li><time datetime="${new Date(n.at).toISOString()}">${when(n.at)}</time><span>${SAID[n.state]}${n.woke ? '. The silence woke the agent.' : '.'}</span></li>`).join('');
+  $('papers').hidden = !R.filed?.length; $('filed').innerHTML = (R.filed ?? []).map((f) => `<li><time datetime="${new Date(f.at).toISOString()}">${when(f.at)}</time><span>${f.name}${f.version > 1 ? `, version ${f.version}` : ''}</span></li>`).join('');
 }
 
 // The scene. Words are already true before any of this starts; it only changes the lighting.

@@ -1,5 +1,5 @@
 # State
-_Last verified: 2026-12-29 09:45 WAT_
+_Last verified: 2026-12-29 10:00 WAT_
 
 **Thesis:** When the power goes, your router goes with it. This agent lives somewhere else, so it still notices.
 **Milestone:** M1 · Walking skeleton (due 2026-12-30T08:55Z) · **Deadline:** 2027-01-02T07:59Z
@@ -9,7 +9,8 @@ _Last verified: 2026-12-29 09:45 WAT_
 ## Works (verified this session)
 | What | Checked by | Evidence |
 |---|---|---|
-| Record rules, refusals, resends, wrong clocks, alarm | 19 tests | E-001 |
+| Record rules, refusals, resends, wrong clocks, alarm | tests | E-001 |
+| Filing the record in Box | stand-in for Box only | E-003 |
 | Silence wakes the agent, then true times fill in | real Sprite, stand-in charger | E-002 |
 | Public page in every state, 320 to 1440 px, live updates | rendered locally on test records | page check, kept private for now |
 
@@ -22,7 +23,7 @@ _Last verified: 2026-12-29 09:45 WAT_
 
 ## Not checked
 - A real phone overnight, and what the charger reads at 100%
-- Box, any AI model, running cost
+- A real upload to Box (not connected yet), any AI model, running cost
 - The sound, by ear; a screen reader
 
 ## Open questions

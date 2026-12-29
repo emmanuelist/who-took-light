@@ -41,3 +41,15 @@ test('the alarm sleeps until a reading is overdue, wakes on silence, and never s
   assert.equal(t, 160_000); await a.step(); assert.deepEqual(rang, [true]); await a.step(); assert.equal(slept.length, 1);
 });
 test('an empty or short key stops the agent from starting', () => { for (const k of ['', '\n', 'short']) { const data = mkdtempSync(join(tmpdir(), 'wtl-')); writeFileSync(join(data, 'key'), k); writeFileSync(join(data, 'home.json'), JSON.stringify(home)); assert.throws(() => makeServer({ data }), /key file/); } });
+test('filing never holds up a reading, keeps the Sprite awake while it runs, and shows only what Box confirmed', async (t) => {
+  let release; const gate = new Promise((ok) => { release = ok; }), names = []; const data = mkdtempSync(join(tmpdir(), 'wtl-')), clock = { t: Date.now() }; writeFileSync(join(data, 'key'), KEY); writeFileSync(join(data, 'home.json'), JSON.stringify(home));
+  const filing = { find: async () => 'http://box', client: () => ({ folder: async (n) => { names.push(n); return '1'; }, find: async () => null, create: async () => { await gate; return { id: '7', sha1: 'x' }; } }) };
+  const a = makeServer({ data, now: () => clock.t, log() {}, filing }); await new Promise((ok) => a.server.listen(0, '127.0.0.1', ok)); t.after(() => { a.server.closeAllConnections(); a.server.close(); a.store.close(); }); const url = `http://127.0.0.1:${a.server.address().port}`;
+  const r = await fetch(`${url}/api/readings`, { method: 'POST', headers: { 'x-key': KEY }, body: JSON.stringify(batch(clock.t, [{ at: clock.t - MIN, kind: 'open', on: true }, { at: clock.t, kind: 'off', on: false }])) }); assert.equal(r.status, 200); await r.text();
+  assert.equal(a.busy(), true); assert.deepEqual(a.view().filed, []); release(); await a.filing.nudge(); assert.deepEqual(a.view().filed.map((f) => f.name), ['Cuts.csv']); assert.deepEqual(names, ['Who Took Light, Test home']);
+});
+test('the list of cuts keeps one from weeks ago', async (t) => {
+  const sent = [], data = mkdtempSync(join(tmpdir(), 'wtl-')), clock = { t: Date.now() - 30 * 86_400_000 }; writeFileSync(join(data, 'key'), KEY); writeFileSync(join(data, 'home.json'), JSON.stringify(home));
+  const a = makeServer({ data, now: () => clock.t, log() {}, filing: { find: async () => 'http://box', client: () => ({ folder: async () => '1', find: async () => null, create: async (_, name, body) => { sent.push(body); return { id: '7', sha1: 'x' }; } }) } }); t.after(() => a.store.close());
+  a.store.save(batch(clock.t, [{ at: clock.t - 3 * MIN, kind: 'open', on: true }, { at: clock.t - 2 * MIN, kind: 'off', on: false }, { at: clock.t - MIN, kind: 'on', on: true }]), clock.t); clock.t += 30 * 86_400_000; await a.filing.nudge(); assert.match(sent[0], /1\.0,exact/); assert.equal(a.view().cuts.length, 0, 'the page still shows one week');
+});

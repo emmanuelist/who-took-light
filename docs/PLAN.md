@@ -14,12 +14,13 @@ Deadline source: https://fly.io/hackmas/ (11:59 PM Pacific, Jan 1). The opening 
 
 ## Work items
 ### M1
-- [x] Record rules, storage, alarm, server: 19 tests pass
+- [x] Record rules, storage, alarm, server: tests pass
 - [x] Silence wakes the agent, and late readings fill the gap: E-002
 - [x] Public page on real data
 - [ ] The spare phone is reporting from a socket with no inverter behind it (builder)
 - [ ] One full night recorded, including at 100% charge
-- [ ] Box connected (builder), and the week's record filed there
+- [x] The agent files day sheets, raw readings and the list of cuts: built, tested against a stand-in for Box
+- [ ] Box connected (builder), and one real file confirmed there
 ### M2
 - [ ] AI model connected (builder)
 - [ ] The agent compares what the electricity company said with the record, and drafts the complaint

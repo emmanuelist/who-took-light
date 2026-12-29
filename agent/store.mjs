@@ -8,7 +8,9 @@ export function openStore(file) {
   db.exec(`PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL;
     CREATE TABLE IF NOT EXISTS readings (session TEXT NOT NULL, said INTEGER NOT NULL, kind TEXT NOT NULL, at INTEGER NOT NULL, got INTEGER NOT NULL, power INTEGER, level REAL, PRIMARY KEY (session, said, kind)) WITHOUT ROWID;
     CREATE INDEX IF NOT EXISTS readings_at ON readings (at);
-    CREATE TABLE IF NOT EXISTS notices (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, state TEXT NOT NULL, since INTEGER, woke INTEGER NOT NULL DEFAULT 0);`);
+    CREATE TABLE IF NOT EXISTS notices (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, state TEXT NOT NULL, since INTEGER, woke INTEGER NOT NULL DEFAULT 0);
+    CREATE TABLE IF NOT EXISTS filings (name TEXT PRIMARY KEY, file TEXT, sha1 TEXT, size INTEGER, at INTEGER, version INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS memory (name TEXT PRIMARY KEY, value TEXT NOT NULL);`);
   const add = db.prepare('INSERT OR IGNORE INTO readings (session, said, kind, at, got, power, level) VALUES (?, ?, ?, ?, ?, ?, ?)');
   const since = db.prepare('SELECT at, kind, power, session, got FROM readings WHERE at >= ? ORDER BY at');
   const lastNotice = db.prepare('SELECT * FROM notices ORDER BY id DESC LIMIT 1'), addNotice = db.prepare('INSERT INTO notices (at, state, since, woke) VALUES (?, ?, ?, ?) RETURNING *');
@@ -23,6 +25,12 @@ export function openStore(file) {
     lastNotice: () => lastNotice.get() ?? null,
     notice: (at, state, from, woke) => addNotice.get(at, state, from, woke ? 1 : 0),
     notices: (n) => db.prepare('SELECT at, state, since, woke FROM notices ORDER BY id DESC LIMIT ?').all(n),
+    /** What Box holds, by name. */
+    filed: (name) => db.prepare('SELECT * FROM filings WHERE name = ?').get(name) ?? null,
+    file: (name, id, hash, size, at) => db.prepare('INSERT INTO filings (name, file, sha1, size, at, version) VALUES (?, ?, ?, ?, ?, 1) ON CONFLICT (name) DO UPDATE SET file = excluded.file, sha1 = excluded.sha1, size = excluded.size, at = excluded.at, version = version + 1 RETURNING *').get(name, id, hash, size, at),
+    forget: (name) => { db.prepare('UPDATE filings SET file = NULL WHERE name = ?').run(name); },
+    filings: (n) => db.prepare('SELECT name, at, version FROM filings WHERE file IS NOT NULL ORDER BY at DESC, name LIMIT ?').all(n),
+    remember(name, value) { if (value === undefined) return db.prepare('SELECT value FROM memory WHERE name = ?').get(name)?.value ?? null; if (value === null) db.prepare('DELETE FROM memory WHERE name = ?').run(name); else db.prepare('INSERT INTO memory (name, value) VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET value = excluded.value').run(name, value); return value; },
     close: () => db.close(),
   };
 }

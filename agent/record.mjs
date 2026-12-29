@@ -92,7 +92,7 @@ export function week(list, now, tz) {
       return { state, on: min(t.on), off: min(t.off), gap: min(t.gap) };
     });
     const total = tally(list, edge[0], Math.min(edge[24], now));
-    return { date: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, full: edge[24] <= now, hours, on: total.on, off: total.off, gap: total.gap };
+    return { from: edge[0], to: edge[24], date: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, full: edge[24] <= now, hours, on: total.on, off: total.off, gap: total.gap };
   });
 }
 
