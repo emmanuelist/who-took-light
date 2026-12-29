@@ -1,9 +1,9 @@
 # State
-_Last verified: 2026-12-29 15:58 WAT_
+_Last verified: 2026-12-29 16:45 WAT_
 
 **Thesis:** When the power goes, your router goes with it. This agent lives somewhere else, so it still notices.
 **Milestone:** M1 · Walking skeleton (due 2026-12-30T08:55Z) · **Deadline:** 2027-01-02T07:59Z
-**Next action:** finish the film with the new page, a second fresh review, then the post and the form.
+**Next action:** finish the film, then the post and the form.
 **Needs the builder:** a card on the Fly account so the demo stays up while judges look; the phone back on the real home's page; the post and the form; exact supply band.
 
 ## Works (verified this session)
@@ -16,7 +16,7 @@ _Last verified: 2026-12-29 15:58 WAT_
 | Filing the record in Box | real Box account, copies compared | E-005 |
 | Silence wakes the agent, then true times fill in | real Sprite, stand-in charger | E-002 |
 | Public page in every state, 320 to 1440 px: a floor for each day watched, words and building in one answer, no layout jumps | rendered locally on test records, and audited live on the real home | page check, kept private for now |
-| Fixes from a first fresh review: D-015 | tests, live page | D-015 |
+| Fixes from two fresh reviews: fair comparing, the last cut told when nothing is happening, our own icon | tests, live page | D-015, D-016 |
 
 ## Deployed
 | What | Where | Checked |
