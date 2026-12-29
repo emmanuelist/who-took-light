@@ -36,3 +36,11 @@ Node's own server, SQLite and test runner cover everything so far. Less to break
 **Decision:** no money is spent on models. The agent uses OpenRouter's free models (IDs ending in `:free`), added to Fly as a Custom API connector.
 **Consequences:** 20 requests a minute and 50 a day, so model calls start from the home's side and never from a page visit. Free models can be slow or withdrawn: the agent tries a second one, and the plain letter written from the record always works with no model at all. Names, addresses and meter numbers are never sent to a model.
 **Alternatives:** Grok has no free version on OpenRouter.
+
+## D-010 · Visitors can link their own device for a day · 2026-12-29 · accepted, settles D-005
+**Decision:** from "Try your own plug", a visitor can ask the agent to watch their device. It stores power readings, battery level and their time zone for at most 24 hours in a separate file, then deletes the file. No name, email or IP address is stored, and they can delete it at once. Nothing about visitors goes to Box.
+**Why:** anyone can see the agent notice their own silence in three minutes, without waiting for a power cut.
+**Consequences:** at most 40 at a time. A link that was never used goes after 10 minutes, and when full, only a device silent for an hour makes room. The watch link can show a record but never change it.
+
+## D-011 · No overnight recording is required · 2026-12-29 · accepted
+The builder does not want long waits. Behaviour is shown with short tests on the test home, and the video says the socket was switched off by hand. The real home's page shows only what was really recorded, however little.

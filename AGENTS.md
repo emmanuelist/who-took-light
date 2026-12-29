@@ -6,8 +6,8 @@ When the power goes, your router goes with it. This agent lives somewhere else, 
 
 ## Layout
 ```
-agent/    the agent on the Sprite: record rules, storage, alarm, server
-web/      the public page (index.html, app.js, facade.js) and the home device page (home.html, home.js)
+agent/    the agent on the Sprite: record rules, storage, alarm, filing, visitors, server
+web/      the public page (index.html, app.js, facade.js), the home device page (home.html, home.js) and the visitor page (plug.html, plug.js)
 test/     node --test
 scripts/  deploy.sh
 docs/     STATE, PLAN, DECISIONS, EVIDENCE, CONTEXT, RUNOFSHOW

@@ -28,11 +28,20 @@ test('sending the same readings twice changes nothing', async (t) => {
 test('a home clock that is an hour wrong still gives the right time', async (t) => {
   const s = await start(t), wrong = s.clock.t + 60 * MIN; await s.post(batch(wrong, [{ at: wrong - 2000, kind: 'open', on: true }])); assert.equal((await s.get()).heard, s.clock.t - 2000);
 });
+test('a phone clock five seconds fast still keeps what was seen, in order', async (t) => {
+  const s = await start(t), t0 = s.clock.t, fast = 5000; await s.post(batch(t0 + fast, [{ at: t0 + fast - 60_000, kind: 'open', on: true }, { at: t0 + fast - 4000, kind: 'off', on: false }, { at: t0 + fast - 100, kind: 'on', on: true }, { at: t0 + fast, kind: 'beat', on: true }]));
+  const v = await s.get(); assert.equal(v.state, 'on'); assert.deepEqual(v.cuts.map((c) => [c.startSeen, c.endSeen]), [[true, true]]);
+});
 test('the wifi dies with the power: silence first, then the true time fills in', async (t) => {
   const s = await start(t), t0 = s.clock.t; await s.post(batch(t0, [{ at: t0, kind: 'open', on: true }])); assert.equal(s.due(), t0 + HOLD + 1000);
   s.clock.t = t0 + HOLD + 2000; assert.equal(s.notice(true).state, 'quiet'); assert.equal(s.due(), null, 'nothing left to wait for'); assert.equal((await s.get()).state, 'quiet');
   s.clock.t = t0 + 40 * MIN; const rs = [{ at: t0 + MIN, kind: 'off', on: false }, ...Array.from({ length: 37 }, (_, i) => ({ at: t0 + (2 + i) * MIN, kind: 'beat', on: false })), { at: t0 + 39 * MIN, kind: 'on', on: true }];
   await s.post(batch(s.clock.t, rs)); const v = await s.get(); assert.equal(v.state, 'on'); assert.deepEqual(v.cuts.map((c) => [c.from, c.ms, c.atLeast]), [[t0 + MIN, 38 * MIN, false]]); assert.deepEqual(v.notices.map((n) => [n.state, n.woke]), [['on', 0], ['quiet', 1], ['on', 0]]);
+});
+test('the phone says the power is off, then goes silent: the silence is noticed too, and the power still counts as off', async (t) => {
+  const s = await start(t), t0 = s.clock.t; await s.post(batch(t0, [{ at: t0 - MIN, kind: 'open', on: true }, { at: t0, kind: 'off', on: false }])); assert.equal(s.due(), t0 + HOLD + 1000);
+  s.clock.t = t0 + HOLD + 1000; s.ring(true); let v = await s.get(); assert.equal(v.state, 'off'); assert.deepEqual([v.notices[0].state, v.notices[0].woke], ['quiet-off', 1]); assert.equal(s.due(), null, 'noticed once, not every second');
+  s.clock.t += 5 * MIN; await s.post(batch(s.clock.t, [{ at: s.clock.t, kind: 'beat', on: false }])); v = await s.get(); assert.equal(v.notices[0].state, 'off'); assert.equal(v.state, 'off');
 });
 test('the key and the data folder cannot be fetched', async (t) => { const s = await start(t); for (const p of ['/key', '/data/key', '/../data/key', '/home.json', '/record.db', '/agent/server.mjs']) assert.equal((await fetch(s.url + p)).status, 404); const body = JSON.stringify(await s.get()); assert.ok(!body.includes(KEY) && !body.includes('page-one')); });
 test('the alarm sleeps until a reading is overdue, wakes on silence, and never sleeps on a visitor', async () => {

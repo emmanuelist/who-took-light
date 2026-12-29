@@ -10,7 +10,8 @@
 | # | Date | What | Proof |
 |---|---|---|---|
 | E-001 | 2026-12-29 | Record rules, refusals, resends, wrong clocks, alarm | `npm test`: 19 of 19 |
+| E-006 | 2026-12-29 | A visitor's device goes silent: the agent sleeps, is woken by the silence about 2½ minutes later, fills in the times on return, and deletes everything on request. Pretend charger, real silence | docs/evidence/E-006-visitor.txt |
 | E-005 | 2026-12-29 | The agent files in Box through the Fly connector: a new file, an update, and the real home's record, each downloaded again and identical | docs/evidence/E-005-box.txt |
 | E-004 | 2026-12-29 | A real phone at the real home reported a real cut over mobile data, 10:08 to 10:14 WAT, then the page was hidden and the record said "not recorded" | the real home's record on the Sprite |
-| E-003 | 2026-12-29 | Filing rules: sent once, new version on change, no second copy, recovers from refusals, limits and a binned folder. **Stand-in for Box, not Box itself** | `npm test`: 35 of 35 |
+| E-003 | 2026-12-29 | Filing rules: sent once, new version on change, no second copy, recovers from refusals, limits and a binned folder. **Stand-in for Box, not Box itself** | `npm test`: 46 of 46, together with E-001 and the visitor records |
 | E-002 | 2026-12-29 | Wifi and power die together: silence wakes the agent, then the true times fill in | docs/evidence/E-002-silence.txt |

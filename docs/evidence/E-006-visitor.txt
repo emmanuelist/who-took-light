@@ -1,0 +1,9 @@
+A visitor's journey on the test Sprite, 2026-12-29, times in WAT, in real time. The charger was pretend; the lost connection, the wait and the waking were real.
+
+14:02:33 watched: Last heard by the agent at 14:02
+14:02:39 The agent last heard from you at 14:02:38. It should notice at about 14:05:09. Stay away until then.
+14:05:31 The agent should have noticed at about 14:05:09. Turn your internet back on to find out.
+14:05:34 It noticed at 14:05:12 | Your silence woke it up. When you came back, this device filled in what it missed: power off at 14:02:37, back at 14:05:31.
+14:05:34 14:05:33 Power on. 14:05:12 You went quiet with the power off. The silence woke the agent. 14:02:38 Power off. 14:02:33 Power on.
+14:05:37 deleted, and the watch link now answers 410
+14:05:37 errors 0

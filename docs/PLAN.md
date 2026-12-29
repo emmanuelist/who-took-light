@@ -17,15 +17,15 @@ Deadline source: https://fly.io/hackmas/ (11:59 PM Pacific, Jan 1). The opening 
 - [x] Record rules, storage, alarm, server: tests pass
 - [x] Silence wakes the agent, and late readings fill the gap: E-002
 - [x] Public page on real data
-- [ ] The spare phone is reporting from a socket with no inverter behind it (builder)
-- [ ] One full night recorded, including at 100% charge
+- [x] A real phone reports to the live Sprite: E-004
+- [ ] Ten-minute socket test on the test home: a cut seen live, and one with airplane mode on (builder)
 - [x] The agent files day sheets, raw readings and the list of cuts: built, tested against a stand-in for Box
 - [x] Box connected, and the real home's list of cuts confirmed there: E-005
 - [ ] The first full day sheet reaches Box
 ### M2
 - [x] OpenRouter connected with no credit on it, free models only: D-009
 - [ ] The agent compares what the electricity company said with the record, and drafts the complaint
-- [ ] A visitor can pair their own device for a day and see the agent notice their silence (proposed, D-005)
+- [x] A visitor can link their own device for a day and see the agent notice their silence: D-010
 - [ ] Band and promised hours confirmed (builder)
 ### M4, needs people or accounts
 - [ ] Card on the Fly account so the demo stays up through judging, Jan 4 to 7 (builder)

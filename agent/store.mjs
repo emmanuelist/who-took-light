@@ -16,12 +16,13 @@ export function openStore(file) {
   const lastNotice = db.prepare('SELECT * FROM notices ORDER BY id DESC LIMIT 1'), addNotice = db.prepare('INSERT INTO notices (at, state, since, woke) VALUES (?, ?, ?, ?) RETURNING *');
   return {
     /** Saves a batch all or nothing. Sending the same reading twice is harmless. Returns how many were new. */
-    save(batch, got) {
-      const rows = check(batch, got);
+    save(batch, got, from = 0) {
+      const rows = check(batch, got); if (rows.some((r) => r.at < from)) throw new BadBatch('Reading is from before this link was made');
       db.exec('BEGIN IMMEDIATE');
       try { let fresh = 0; for (const r of rows) fresh += Number(add.run(r.session, r.said, r.kind, r.at, got, r.power, r.level).changes); db.exec('COMMIT'); return fresh; } catch (e) { db.exec('ROLLBACK'); throw e; }
     },
     readings: (from) => since.all(from).map((r) => ({ at: r.at, kind: r.kind, session: r.session, got: r.got, on: r.power === null ? null : r.power === 1 })),
+    count: () => db.prepare('SELECT count(*) AS n FROM readings').get().n,
     lastNotice: () => lastNotice.get() ?? null,
     notice: (at, state, from, woke) => addNotice.get(at, state, from, woke ? 1 : 0),
     notices: (n) => db.prepare('SELECT at, state, since, woke FROM notices ORDER BY id DESC LIMIT ?').all(n),
@@ -45,7 +46,7 @@ export function check(batch, got) {
   if (!Number.isFinite(sent)) bad('Missing send time');
   if (!Array.isArray(readings) || !readings.length || readings.length > 500) bad('Send 1 to 500 readings');
   const shift = Math.abs(got - sent) > 30_000 ? got - sent : 0;
-  return readings.map((r) => {
+  const rows = readings.map((r) => {
     if (!r || !Number.isSafeInteger(r.at) || !KINDS.has(r.kind)) bad('Unknown reading');
     const on = r.kind === 'on' ? true : r.kind === 'off' ? false : r.kind === 'hidden' ? null : r.on;
     if (r.kind !== 'hidden' && typeof on !== 'boolean') bad('A reading needs power on or off');
@@ -53,4 +54,7 @@ export function check(batch, got) {
     if (at < got - 30 * DAY) bad('Reading is too old');
     return { session, said: r.at, kind: r.kind, at, power: on === null ? null : on ? 1 : 0, level: typeof r.level === 'number' && r.level >= 0 && r.level <= 1 ? r.level : null };
   });
+  // A clock that runs a little fast can put several readings on the same moment. Keep them in the order they happened.
+  for (let i = rows.length - 2; i >= 0; i--) if (rows[i].said < rows[i + 1].said && rows[i].at >= rows[i + 1].at) rows[i].at = rows[i + 1].at - 1;
+  return rows;
 }

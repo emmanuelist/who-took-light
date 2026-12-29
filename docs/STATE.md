@@ -1,15 +1,16 @@
 # State
-_Last verified: 2026-12-29 13:40 WAT_
+_Last verified: 2026-12-29 14:10 WAT_
 
 **Thesis:** When the power goes, your router goes with it. This agent lives somewhere else, so it still notices.
 **Milestone:** M1 · Walking skeleton (due 2026-12-30T08:55Z) · **Deadline:** 2027-01-02T07:59Z
-**Next action:** the spare phone opens its private link in Chrome and stays in a socket with no inverter behind it, overnight.
-**Blocked on the builder:** phone left in the socket with the page in front; card on the Fly account; exact supply band.
+**Next action:** the complaint step: read what the electricity company said, compare it with the record, draft the reply.
+**Blocked on the builder:** a ten-minute socket test on the test home, no overnight runs (D-011); card on the Fly account; exact supply band.
 
 ## Works (verified this session)
 | What | Checked by | Evidence |
 |---|---|---|
 | Record rules, refusals, resends, wrong clocks, alarm | tests | E-001 |
+| Visitors link their own device for a day | test Sprite, in real time, pretend charger | E-006 |
 | Filing the record in Box | real Box account, copies compared | E-005 |
 | Silence wakes the agent, then true times fill in | real Sprite, stand-in charger | E-002 |
 | Public page in every state, 320 to 1440 px, live updates | rendered locally on test records | page check, kept private for now |
@@ -22,10 +23,9 @@ _Last verified: 2026-12-29 13:40 WAT_
 | Design page, for the phone check | https://plug-spike-caqt3.sprites.app/block | 2026-12-29 |
 
 ## Not checked
-- A real phone overnight, and what the charger reads at 100%
+- A real phone for longer than eight minutes, and what the charger reads at 100%
 - A full day sheet in Box, AI model beyond one sample message, running cost
 - The sound, by ear; a screen reader
 
 ## Open questions
-- Pair a visitor's own device for a day? D-005 (builder)
 - Make the repo public, and when (builder)
