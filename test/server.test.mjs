@@ -85,3 +85,9 @@ test('the mark is served in every form a browser asks for, and it is the one dra
   const s = await start(t); for (const [p, type] of [['/icon.svg', 'image/svg+xml'], ['/apple-touch-icon.png', 'image/png'], ['/favicon.ico', 'image/x-icon']]) { const r = await fetch(s.url + p); assert.equal(r.status, 200, p); assert.equal(r.headers.get('content-type'), type); if (p === '/icon.svg') assert.equal((await r.text()).trim(), Words.icon('off'), 'run the icon script again'); }
   for (const p of ['/', '/home', '/plug']) assert.match(await (await fetch(s.url + p)).text(), /rel="icon"[^>]+svg/);
 });
+test('a home nobody has heard from for over a week is quiet, not new', async (t) => {
+  const t0 = Date.UTC(2026, 11, 29, 12, 38), s = await start(t, { t: t0 }); await s.post(batch(t0, [{ at: t0 - MIN, kind: 'open', on: true }, { at: t0 - 1000, kind: 'beat', on: true }, { at: t0, kind: 'hidden', on: null }]));
+  s.clock.t = t0 + 8.5 * 1440 * MIN; const v = await s.get(); assert.equal(v.state, 'quiet'); assert.equal(v.heard, t0);
+  const said = Words.tell(v); assert.equal(said.phrase, 'Power goes. Agent stays.'); assert.equal(said.since, 'Power last seen on at 29 Dec 13:38', 'a weekday would mean the wrong week'); assert.equal(said.len, '8 days ago');
+  s.clock.t = t0 + 47 * 60 * MIN; assert.equal(Words.tell(await s.get()).len, '47\u00a0h ago');
+});

@@ -3,8 +3,9 @@ import { stretches, cuts, week, present, HOLD } from './record.mjs';
 const DAY = 86_400_000;
 
 export function makeHome({ home, store, now, log = () => {} }) {
+  // A week is enough while the home reports. After a longer silence, the old record still says when it was last heard.
   // One millisecond ahead, so a reading from this very instant already counts.
-  const look = (t) => { const rs = store.readings(t - 8 * DAY), list = stretches(rs, t + 1); return { rs, list, is: present(list, rs, t) }; };
+  const look = (t) => { const near = store.readings(t - 8 * DAY), rs = near.length ? near : store.readings(0), list = stretches(rs, t + 1); return { rs, list, is: present(list, rs, t) }; };
   /** What there is to notice. Going silent during a cut is news too, even though the power still counts as off. */
   const news = (is) => (is.state === 'off' && is.silent ? 'quiet-off' : is.state);
   /** Writes down a change of state the first time the agent becomes aware of it. */

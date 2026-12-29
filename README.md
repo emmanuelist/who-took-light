@@ -35,7 +35,7 @@ curl -s https://whotooklight-caqt3.sprites.app/api/record
 |---|---|
 | **Notices** | After each reading it puts its own Sprite to sleep, with an alarm set for when the next reading is overdue. A reading in time wakes it early. If none comes, the alarm does. |
 | **Records** | Power on, power off, or not recorded. When the phone reconnects, the times it saved fill in what really happened. |
-| **Files** | The list of cuts goes to the household's own Box account, so there's a copy the agent can't delete. Each finished day is meant to follow, with the raw readings behind it. That part is built and tested, but no full day has gone through yet. |
+| **Files** | The list of cuts goes to the household's own Box account, so there's a copy the agent can't delete. Each finished day is meant to follow, with the raw readings behind it. That part is built and tested, but no full day had gone through by 29 December. |
 | **Compares** | It reads what the electricity company said, holds it against the record, and drafts a letter to check, change and send. |
 
 ## How it decides
@@ -100,7 +100,7 @@ Everything claimed here, with what's proven and what isn't, is in [docs/EVIDENCE
 Node 26, no packages to install.
 
 ```sh
-npm test                                   # 76 tests, no keys, no network
+npm test                                   # 77 tests, no keys, no network
 npm run compare                            # the comparison above
 
 mkdir -p data && openssl rand -hex 24 > data/key

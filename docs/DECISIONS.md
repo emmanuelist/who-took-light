@@ -81,3 +81,7 @@ The builder does not want long waits. Behaviour is shown with short tests on the
 **Decision:** the 68-second film is replaced by one of 85 seconds, made from the current page: the real cut on the whole page, a visitor's phone and its public page side by side in one real run, the record, the letter and the Box file. Only the socket, the phone's body, a shutter over the closed screen and the Box folder are drawn, and the labels say so.
 **Why:** the builder felt the first film undersold the work. It never showed the whole page once.
 **Consequences:** every spoken line is also on screen, for people watching without sound. If a public Box link is made, the drawn folder can be swapped for the real page.
+
+## D-019 · A home silent for over a week is still a known home · 2026-12-29 · accepted
+**Decision:** when the last week holds no readings, the page reads the older record, and says when the home was last heard with a date and the number of days. It used to say "No readings yet", which was false.
+**Why:** the entry may stand untouched until the results, so the page was checked one, four and eight days ahead.
