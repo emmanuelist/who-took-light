@@ -10,6 +10,7 @@
 | # | Date | What | Proof |
 |---|---|---|---|
 | E-001 | 2026-12-29 | Record rules, refusals, resends, wrong clocks, alarm | `npm test`: 19 of 19 |
+| E-005 | 2026-12-29 | The agent files in Box through the Fly connector: a new file, an update, and the real home's record, each downloaded again and identical | docs/evidence/E-005-box.txt |
 | E-004 | 2026-12-29 | A real phone at the real home reported a real cut over mobile data, 10:08 to 10:14 WAT, then the page was hidden and the record said "not recorded" | the real home's record on the Sprite |
-| E-003 | 2026-12-29 | Filing rules: sent once, new version on change, no second copy, recovers from refusals, limits and a binned folder. **Stand-in for Box, not Box itself** | `npm test`: 34 of 34 |
+| E-003 | 2026-12-29 | Filing rules: sent once, new version on change, no second copy, recovers from refusals, limits and a binned folder. **Stand-in for Box, not Box itself** | `npm test`: 35 of 35 |
 | E-002 | 2026-12-29 | Wifi and power die together: silence wakes the agent, then the true times fill in | docs/evidence/E-002-silence.txt |

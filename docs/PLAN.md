@@ -20,7 +20,8 @@ Deadline source: https://fly.io/hackmas/ (11:59 PM Pacific, Jan 1). The opening 
 - [ ] The spare phone is reporting from a socket with no inverter behind it (builder)
 - [ ] One full night recorded, including at 100% charge
 - [x] The agent files day sheets, raw readings and the list of cuts: built, tested against a stand-in for Box
-- [ ] Box connected (builder), and one real file confirmed there
+- [x] Box connected, and the real home's list of cuts confirmed there: E-005
+- [ ] The first full day sheet reaches Box
 ### M2
 - [x] OpenRouter connected with no credit on it, free models only: D-009
 - [ ] The agent compares what the electricity company said with the record, and drafts the complaint

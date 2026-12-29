@@ -1,0 +1,18 @@
+Box through the Fly connector, 2026-12-29 13:31 to 13:34 WAT. Each file was downloaded again from Box and compared by SHA-1.
+
+== Test home (stand-in charger)
+agent is up
+folder 452302069785 [ 'Cuts.csv' ]
+Cuts.csv 200 228 bytes matches Box true matches what we sent true version 2
+Power went off,Seen at the time,Came back,Seen at the time,Minutes without,Exact or at least
+"29 Dec 2026, 09:36:35",yes,"29 Dec 2026, 09:39:53",yes,3.3,exact
+"29 Dec 2026, 13:31:46",yes,"29 Dec 2026, 13:32:45",yes,1.0,exact
+
+== The real home
+agent is up
+folder 452302967569 [ 'Cuts.csv' ]
+Cuts.csv 200 230 bytes matches Box true matches what we sent true version 1
+Power went off,Seen at the time,Came back,Seen at the time,Minutes without,Exact or at least
+"29 Dec 2026, 10:08:35",no,"29 Dec 2026, 10:14:41",no,6.1,at least
+"29 Dec 2026, 11:20:19",no,"29 Dec 2026, 11:20:22",no,0.1,at least
+

@@ -21,7 +21,7 @@ export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log 
   const key = digest(secret), home = JSON.parse(readFileSync(join(data, 'home.json'), 'utf8'));
   const store = openStore(join(data, 'record.db'));
   const files = new Map(Object.entries(FILES).filter(([, f]) => existsSync(join(web, f))).map(([url, f]) => { const body = readFileSync(join(web, f)), font = f.endsWith('.woff2'); return [url, { body, small: font ? null : squeeze(body, 11), font, type: TYPES[f.split('.').pop()], tag: `"${createHash('sha256').update(body).digest('base64url').slice(0, 16)}"` }]; }));
-  let open = 0;
+  let open = 0, touched = -Infinity;
   const onFile = !!how.find || onSprite();
 
   // One millisecond ahead, so a reading from this very instant already counts.
@@ -45,7 +45,7 @@ export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log 
   const read = (q, max) => new Promise((ok, no) => { let n = 0; const parts = []; q.on('data', (d) => { n += d.length; if (n > max) { no(new BadBatch('Too much at once')); q.destroy(); } else parts.push(d); }); q.on('end', () => ok(Buffer.concat(parts).toString('utf8'))); q.on('error', no); });
 
   const server = http.createServer(async (q, r) => {
-    open++; r.on('close', () => open--);
+    open++; r.on('close', () => { open--; touched = now(); });
     r.setHeader('x-content-type-options', 'nosniff'); r.setHeader('referrer-policy', 'no-referrer'); r.setHeader('x-frame-options', 'DENY');
     r.setHeader('content-security-policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
     try {
@@ -67,7 +67,8 @@ export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log 
       r.writeHead(200, { 'content-type': f.type, 'content-length': out.length }); r.end(q.method === 'HEAD' ? undefined : out);
     } catch (e) { if (r.headersSent) return r.destroy(); if (e instanceof BadBatch) return json(r, 400, { error: e.message }); console.error('request failed:', e); json(r, 500, { error: 'Something broke on our side. Your readings are still on the device.' }); }
   });
-  return { server, store, view, notice, due, filing, busy: () => open > 0 || filing.busy() };
+  // The alarm looks once a second, so a request that came and went in between still has to count.
+  return { server, store, view, notice, due, filing, busy: () => open > 0 || filing.busy() || now() - touched < 2000 };
 }
 
 if (import.meta.main) {

@@ -48,6 +48,7 @@ test('filing never holds up a reading, keeps the Sprite awake while it runs, and
   const r = await fetch(`${url}/api/readings`, { method: 'POST', headers: { 'x-key': KEY }, body: JSON.stringify(batch(clock.t, [{ at: clock.t - MIN, kind: 'open', on: true }, { at: clock.t, kind: 'off', on: false }])) }); assert.equal(r.status, 200); await r.text();
   assert.equal(a.busy(), true); assert.deepEqual(a.view().filed, []); release(); await a.filing.nudge(); assert.deepEqual(a.view().filed.map((f) => f.name), ['Cuts.csv']); assert.deepEqual(names, ['Who Took Light, Test home']);
 });
+test('a quick request still counts as someone being here', async (t) => { const s = await start(t); assert.equal(s.busy(), false); await s.get(); await new Promise((ok) => setTimeout(ok, 50)); s.clock.t += 1500; assert.equal(s.busy(), true); s.clock.t += 1000; assert.equal(s.busy(), false); });
 test('the list of cuts keeps one from weeks ago', async (t) => {
   const sent = [], data = mkdtempSync(join(tmpdir(), 'wtl-')), clock = { t: Date.now() - 30 * 86_400_000 }; writeFileSync(join(data, 'key'), KEY); writeFileSync(join(data, 'home.json'), JSON.stringify(home));
   const a = makeServer({ data, now: () => clock.t, log() {}, filing: { find: async () => 'http://box', client: () => ({ folder: async () => '1', find: async () => null, create: async (_, name, body) => { sent.push(body); return { id: '7', sha1: 'x' }; } }) } }); t.after(() => a.store.close());
