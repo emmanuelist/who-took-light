@@ -89,15 +89,21 @@ th:last-child,td:last-child{text-align:end;padding-inline-end:0}td:last-child{fo
 details summary{cursor:pointer;min-height:2.75rem;display:flex;align-items:center;font-weight:800;text-decoration:underline;text-underline-offset:.28em}details table{margin-top:0}
 /* The letter: a sheet of paper, because that is what it is */
 .write{margin-top:2rem;display:grid;gap:.75rem;justify-items:start}.write p{color:var(--soft);max-width:40ch;text-wrap:pretty}.write .key{margin:6px}
-dialog{border:0;padding:0;margin:auto;width:min(100vw - 1.5rem,42rem);max-height:calc(100dvh - 1.5rem);background:var(--key);color:var(--ink);border-radius:3px;box-shadow:0 1px 0 #fff inset,0 30px 70px -10px #000,0 3px 0 #cdbb94,0 6px 0 #e9dcbc,0 7px 0 #b9a679;overscroll-behavior:contain}
+dialog{border:0;padding:0;margin:auto;width:min(100vw - 1.5rem,42rem);height:min(100dvh - 1.5rem,54rem);max-height:none;background:var(--key);color:var(--ink);border-radius:3px;box-shadow:0 1px 0 #fff inset,0 30px 70px -10px #000,0 3px 0 #cdbb94,0 6px 0 #e9dcbc,0 7px 0 #b9a679;overscroll-behavior:contain}
 dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 dialog::backdrop{background:#03090ce0;overflow:hidden;overscroll-behavior:contain}
 dialog header{padding:1.25rem 1.25rem .75rem;display:grid;grid-template-columns:1fr auto;gap:.25rem 1rem;align-items:start}dialog h1{font-size:2.25rem;line-height:.95}dialog header p{grid-column:1/-1;color:#51452c}
 dialog header .txt{align-self:start;margin-top:-.375rem}
-#letter{display:block;width:100%;min-height:min(38rem,56dvh);resize:none;border:0;border-block:1px solid #cdbb94;border-radius:0;padding:1rem 1.25rem;background:#fffaf0;color:var(--ink);font:500 1.0625rem/1.5 Alegreya,"Gill Sans",sans-serif;font-variant-numeric:lining-nums tabular-nums;overscroll-behavior:contain}
+.desk{overflow:auto;overscroll-behavior:contain;min-height:0;display:grid;grid-template-rows:auto 1fr;border-block:1px solid #cdbb94;background:#fffaf0}
+.told{padding:0 1.25rem;background:#efe2c4;border-bottom:1px solid #cdbb94}.told[open]{padding-bottom:1.25rem}.told summary{min-height:3.25rem}.told form{display:grid;gap:.625rem}.told .small{font-size:1rem;color:#51452c;max-width:none}.told p{max-width:none}
+.told textarea,.told input{width:100%;font:500 1.0625rem/1.45 Alegreya,"Gill Sans",sans-serif;font-variant-numeric:lining-nums tabular-nums;color:var(--ink);background:#fffaf0;border:1px solid #8d7a55;border-radius:3px;padding:.625rem .75rem}.told textarea{resize:vertical;min-height:6.5rem}.told ::placeholder{color:#6b5d3f;opacity:1}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem}.row input{width:auto;min-height:2.75rem}.row .key{margin:6px 6px 6px auto}.key:disabled{opacity:.55;cursor:default}
+#asked{scroll-margin-top:1rem;margin-top:.75rem;font-weight:800}#asked:empty{display:none}#checks{list-style:none;padding:0}#checks li{padding:.75rem 0;border-top:1px solid #cdbb94;display:grid;gap:.125rem}#checks li:first-child{margin-top:.75rem}#checks b{font-weight:800}#checks q{color:#51452c}
+#checks .v{justify-self:start;font-weight:800;padding-inline-start:1.375rem;position:relative}#checks .v::before{content:"";position:absolute;left:0;top:.2em;width:.875rem;height:.875rem;border:2px solid var(--ink)}#checks .differs .v::before{background:var(--ink)}#checks .agrees .v::before{background:var(--power-on)}#checks .unknown .v::before{background:repeating-linear-gradient(#17120a 0 2px,#0000 2px 4px)}
+#letter{display:block;width:100%;min-height:min(30rem,48dvh);resize:none;border:0;border-radius:0;padding:1rem 1.25rem;background:#fffaf0;color:var(--ink);font:500 1.0625rem/1.5 Alegreya,"Gill Sans",sans-serif;font-variant-numeric:lining-nums tabular-nums;overscroll-behavior:contain}
 #letter:focus-visible{outline:3px solid #7a4a05;outline-offset:-3px}dialog :focus-visible{outline-color:#7a4a05}
-dialog footer{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;padding:1.125rem 1.25rem 1.25rem}dialog .key::before{background:linear-gradient(#4a5b60,#233238)}dialog .key>span{background:linear-gradient(#26343a,#17120a);color:var(--key);box-shadow:inset 0 1px 0 #5b6d73}dialog .key{background:linear-gradient(#0d0a06,#000)}
-#sent{flex:1 1 100%;margin-top:-.25rem;min-height:1.4em;color:#51452c}
+dialog footer{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;padding:1.125rem 1.25rem 1.25rem}dialog .key::before{background:linear-gradient(#4a5b60,#233238)}dialog .key>span{background:linear-gradient(#26343a,#17120a);color:var(--key);box-shadow:inset 0 1px 0 #5b6d73}dialog .key{background:linear-gradient(#0d0a06,#000)}
+#sent{position:absolute;inset:auto 0 100%;background:var(--ink);color:var(--key);font-weight:800;max-width:none}#sent:not(:empty){padding:.625rem 1.25rem}
 @media(prefers-reduced-motion:no-preference){dialog{transition:opacity .2s var(--ease),transform .28s var(--ease),display .2s allow-discrete,overlay .2s allow-discrete;opacity:0;transform:translateY(20px)}dialog[open]{opacity:1;transform:none}@starting-style{dialog[open]{opacity:0;transform:translateY(20px)}}}
 
 @media(min-width:700px){
@@ -133,7 +139,7 @@ dialog footer{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;p
  .foot{padding-block:0 2.5rem;gap:0;background:linear-gradient(var(--wall-hi),var(--wall-hi)) 35.5rem 0/100% 11px no-repeat,linear-gradient(90deg,var(--street) 35.5rem,#0004 35.5rem,transparent 45rem),linear-gradient(var(--wall-foot),#081318)}
  .rec{display:grid;grid-template-columns:27rem minmax(0,1fr);column-gap:calc(5.5rem + 1.8125rem);padding-block:3.25rem 2.5rem}.rec h2,.rec>p,.rec .sum,.rec .write{grid-column:1}.rec .side{grid-column:2;grid-row:1/9}.rec table{margin-top:0}
 }
-@media(max-width:374px){.key svg{display:none}h1{font-size:3.25rem}.key{font-size:1.25rem}.key>span{padding-inline:.625rem;gap:.5rem}.key small{font-size:.875rem}.dock{gap:1rem}.quiet{font-size:1rem}.keyline{gap:0 .5rem;font-size:.875rem}}
+@media(max-width:374px){dialog h1{font-size:1.75rem}dialog footer{gap:.5rem 1rem;padding:.875rem 1rem}.key svg{display:none}h1{font-size:3.25rem}.key{font-size:1.25rem}.key>span{padding-inline:.625rem;gap:.5rem}.key small{font-size:.875rem}.dock{gap:1rem}.quiet{font-size:1rem}.keyline{gap:0 .5rem;font-size:.875rem}dialog .key.slim{font-size:1.1875rem}dialog .key.slim>span{padding-inline:.75rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important}}
 </style></head><body>
 <div class="scene" id="scene"><div class="sky"></div><div class="flood" id="flood"></div>
@@ -147,7 +153,11 @@ dialog footer{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;p
 </div>
 <div class="foot"><section class="rec" id="record" aria-labelledby="rh"><h2 class="disp" id="rh">The record</h2><p id="rule"></p><div class="sum"><div><b class="disp" id="today"></b><span id="todayt">of power so far today</span><div class="panes" id="panes" aria-hidden="true"></div></div><div id="weekbox"><b class="disp" id="week"></b><span id="weekt"></span></div></div><div class="write" id="write" hidden><button class="key slim" id="compose" type="button"><span>Write the complaint</span></button><p>Your record, as a letter you can check, change and send.</p></div><div class="side"><div class="log" id="log"></div><div class="notes" id="notes" hidden><h3>What the agent noticed, and when</h3><ol id="noted"></ol></div><div class="notes" id="papers" hidden><h3>Copies the agent filed in Box</h3><ol id="filed"></ol></div></div></section></div>
 <dialog id="sheet" aria-labelledby="lh" closedby="any"><header><h1 class="disp" id="lh">Your complaint</h1><form method="dialog"><button class="txt">Close</button></form><p id="lnote"></p></header>
- <textarea id="letter" aria-label="The letter. You can edit it" spellcheck="true"></textarea>
+ <div class="desk"><details class="told" id="told"><summary>What did the company tell you?</summary>
+  <form id="ask"><label for="theirs">Paste their text, email or post. The agent checks it against your record.</label><textarea id="theirs" rows="4" maxlength="3000" required placeholder="Dear customer, supply to your area was interrupted at..."></textarea>
+   <div class="row"><label for="got">I got it on</label><input type="date" id="got" required><button class="key slim" id="check" type="submit"><span>Check it</span></button></div><p class="small">A free AI model picks out what they claimed, and whoever runs it may keep the text. Leave out names and addresses. The agent removes emails and long numbers first, and doesn’t save the message.</p></form>
+  <p id="asked" role="status"></p><ul id="checks"></ul></details>
+ <textarea id="letter" aria-label="The letter. You can edit it" spellcheck="true"></textarea></div>
  <footer><button class="key slim" id="copy" type="button"><span>Copy the letter</span></button><button class="txt" id="send" type="button">Share it</button><a class="quiet" id="mail">Open in email</a><p id="sent" role="status"></p></footer></dialog>
 <script type="application/json" id="first">null</script>
 <script src="/facade.js" defer></script><script src="/app.js" defer></script></body></html>

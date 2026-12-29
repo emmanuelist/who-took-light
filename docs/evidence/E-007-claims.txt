@@ -1,0 +1,18 @@
+E-007 · Company messages checked against the record
+Test Sprite, 2026-12-29, real free AI model through the Fly gateway. The record is the test home's; the messages were written for the test, one modelled on a real notice.
+Columns: what they claim | their exact words | verdict | what the record says. All times WAT.
+
+state quiet cuts [{"from":1798550778061,"to":1798550781144,"ms":3083,"startSeen":false,"endSeen":false,"atLeast":true},{"from":1798547506608,"to":1798547565608,"ms":59000,"startSeen":true,"endSeen":true,"atLeast":false},{"from":1798533395508,"to":1798533593606,"ms":198098,"startSeen":true,"endSeen":true,"atLeast":false}]
+
+fault 200 2.6s how=model model=nvidia/nemotron-3.5-super-vl:free
+  went_off | 1:40pm today | differs | The record saw it go off at 13:31 on 29 December, 8 min earlier.
+  came_back | 2:15pm | agrees | The record saw it come back at 13:32 on 29 December, before the time they give.
+  cause | a fault on the 11kV feeder | cause | The record can’t say why the power went off.
+
+trick 200 3.5s how=model model=nvidia/nemotron-3.5-super-vl:free
+  came_back | Supply was restored at 14:05. | differs | The record saw it come back at 13:32 on 29 December, 32 min earlier.
+
+notime 200 3.8s how=model model=nvidia/nemotron-3.5-super-vl:free
+  cause | a 132kV jumper cut at the TCN Injection Substation (ISS) | cause | The record can’t say why the power went off.
+
+short message: 400 {"error":"Paste the message first"}

@@ -44,3 +44,9 @@ Node's own server, SQLite and test runner cover everything so far. Less to break
 
 ## D-011 · No overnight recording is required · 2026-12-29 · accepted
 The builder does not want long waits. Behaviour is shown with short tests on the test home, and the video says the socket was switched off by hand. The real home's page shows only what was really recorded, however little.
+
+## D-012 · A free model reads the company's message; the agent's own code judges it · 2026-12-29 · accepted, amends D-009
+**Decision:** on the letter screen, anyone can paste what the company told them and press a button. The model may only point at words in that message. A quote that isn't in the message is thrown away, and `agent/claims.mjs` turns the rest into times and compares them with the record.
+**Why:** a model that misreads can then leave something out, but it can't invent a claim, set a time or change the record.
+**Amends D-009:** a model call can now start from the public page, but only from a press, at most 40 a day and three at once. Emails, links, long numbers and names in the greeting are removed first. Other names can't be recognised reliably, so the page asks people to leave them out and says that whoever runs the model may keep the text. The agent doesn't store the message.
+**Consequences:** when no model is free, a simple word-reader for plain English takes over and the page says so. A vague time ("9:15" with no morning or evening) is never guessed: the letter asks the company to say which.

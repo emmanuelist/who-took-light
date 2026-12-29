@@ -8,6 +8,8 @@ import { openStore, BadBatch } from './store.mjs';
 import { stretches, week } from './record.mjs';
 import { makeHome } from './home.mjs';
 import { makeGuests, FULL } from './guests.mjs';
+import { clean, settle, byWords, compare } from './claims.mjs';
+import { makeReader } from './reader.mjs';
 import { makeAlarm, onSprite } from './alarm.mjs';
 import { makeFiling, papers, FOLDER } from './filing.mjs';
 
@@ -17,7 +19,7 @@ const FILES = { '/home': 'home.html', '/home.js': 'home.js', '/plug': 'plug.html
 const squeeze = (b, q) => brotliCompressSync(b, { params: { [Z.BROTLI_PARAM_QUALITY]: q } }), takesBr = (q) => /\bbr\b/.test(q.headers['accept-encoding'] ?? '');
 const digest = (s) => createHash('sha256').update(s).digest();
 
-export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log = console.log, filing: how = {} }) {
+export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log = console.log, filing: how = {}, reader = {} }) {
   mkdirSync(data, { recursive: true });
   const secret = readFileSync(join(data, 'key'), 'utf8').trim(); if (secret.length < 24) throw new Error('The key file is missing or too short. Make one with: openssl rand -hex 24');
   const key = digest(secret), home = JSON.parse(readFileSync(join(data, 'home.json'), 'utf8'));
@@ -34,6 +36,14 @@ export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log 
   // Filing reads the whole record, not only the week on show, so the list of cuts never loses an old one.
   // One folder per home: a test home can never land among a real home's papers.
   const filing = makeFiling({ store, now, log, every: 55_000, folder: `${FOLDER}, ${home.place}`, ...how, gather: () => { const t = now(), rs = store.readings(0), list = stretches(rs, t + 1); return papers({ home, list, readings: rs, days: week(list, t, home.tz), now: t }); } });
+
+  const ask = makeReader({ store, now, log, ...reader }); let reading = 0;
+  /** Reads what the company said and holds it against the record. The message itself is never stored. */
+  const claims = async ({ text, on }) => {
+    if (typeof text !== 'string' || text.trim().length < 10) throw new BadBatch('Paste the message first'); if (text.length > 3000) throw new BadBatch('That is too long. Paste only the part about the power'); if (typeof on !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(on) || !(Math.abs(Date.parse(on) - now()) < 60 * 86_400_000)) throw new BadBatch('Check the day you got the message');
+    const said = clean(text), day = on.split('-').map(Number), a = await ask(said), found = settle(a ? a.claims : byWords(said), said, day, home.tz), t = now();
+    return { how: a ? 'model' : 'words', model: a?.model ?? null, checks: compare(found, store.readings(t - 60 * 86_400_000), t, home.tz) };
+  };
 
   // The first screen arrives with the record already in it: no spinner, and it still says something without scripts.
   const safe = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -61,6 +71,12 @@ export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log 
         if (q.headers['x-from'] !== 'plug') return json(r, 400, { error: 'Start from the page' });
         let tz; try { ({ tz } = JSON.parse(await read(q, 500))); } catch { throw new BadBatch('Not readable'); }
         const g = guests.add(tz); return g ? json(r, 201, g) : json(r, 503, { error: FULL });
+      }
+      if (pathname === '/api/claims' && q.method === 'POST') {
+        if (q.headers['x-from'] !== 'letter') return json(r, 400, { error: 'Start from the page' });
+        let body; try { body = JSON.parse(await read(q, 20_000)); } catch (e) { if (e instanceof BadBatch) throw e; throw new BadBatch('Not readable'); }
+        if (reading >= 3) return json(r, 503, { error: 'The agent is reading other messages. Try again in a minute.' });
+        reading++; try { return json(r, 200, await claims(body ?? {})); } finally { reading--; }
       }
       if (pathname === '/api/guests' && q.method === 'DELETE') { const g = guests.byKey(String(q.headers['x-key'] ?? '')); if (g) guests.drop(g); return json(r, 200, { deleted: true }); }
       if (q.method !== 'GET' && q.method !== 'HEAD') return json(r, 405, { error: 'Not allowed' });

@@ -24,7 +24,7 @@ Deadline source: https://fly.io/hackmas/ (11:59 PM Pacific, Jan 1). The opening 
 - [ ] The first full day sheet reaches Box
 ### M2
 - [x] OpenRouter connected with no credit on it, free models only: D-009
-- [ ] The agent compares what the electricity company said with the record, and drafts the complaint
+- [x] The agent compares what the electricity company said with the record, and drafts the complaint: E-007
 - [x] A visitor can link their own device for a day and see the agent notice their silence: D-010
 - [ ] Band and promised hours confirmed (builder)
 ### M4, needs people or accounts

@@ -4,12 +4,15 @@
 |---|---|---|---|---|---|
 | C-1 | When the power goes, your router goes with it. This agent lives somewhere else, so it still notices. | page description, package.json | E-002 | qualified: shown on a test Sprite with a stand-in charger, not yet in a real home | 2026-12-29 |
 | C-2 | Hours nobody saw are never counted as cuts | the letter | E-001 | verified | 2026-12-29 |
+| C-4 | The agent checks the company's message against the record, and the comparison goes into the letter | the letter | E-007 | verified on the test home's record; not yet on a real company's message about a cut at the real home | 2026-12-29 |
 | C-3 | A phone in a wall socket at home reports to the agent | public page | E-004 | qualified: about six minutes so far, start and end of the cut not seen | 2026-12-29 |
 
 ## Proofs
 | # | Date | What | Proof |
 |---|---|---|---|
 | E-001 | 2026-12-29 | Record rules, refusals, resends, wrong clocks, alarm | `npm test`: 19 of 19 |
+| E-007 | 2026-12-29 | Company messages read by a free model on the test Sprite in 2.6 to 3.8 s: exact quotes, times compared by the agent's own code, an instruction hidden in a message ignored. The two fallback models only answered "busy", so a real answer from them is unverified | docs/evidence/E-007-claims.txt, `npm test`: 65 of 65 |
+| E-008 | 2026-12-29 | The device page loses no reading when sends overlap, and a short absence isn't reported as silence. Both failed before the fix | `test/device.test.mjs`, 3 of 3 |
 | E-006 | 2026-12-29 | A visitor's device goes silent: the agent sleeps, is woken by the silence about 2½ minutes later, fills in the times on return, and deletes everything on request. Pretend charger, real silence | docs/evidence/E-006-visitor.txt |
 | E-005 | 2026-12-29 | The agent files in Box through the Fly connector: a new file, an update, and the real home's record, each downloaded again and identical | docs/evidence/E-005-box.txt |
 | E-004 | 2026-12-29 | A real phone at the real home reported a real cut over mobile data, 10:08 to 10:14 WAT, then the page was hidden and the record said "not recorded" | the real home's record on the Sprite |
