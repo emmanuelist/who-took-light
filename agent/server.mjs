@@ -14,8 +14,8 @@ import { makeAlarm, onSprite } from './alarm.mjs';
 import { makeFiling, papers, FOLDER } from './filing.mjs';
 
 const ROOT = dirname(import.meta.dirname);
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', woff2: 'font/woff2', svg: 'image/svg+xml', png: 'image/png' };
-const FILES = { '/home': 'home.html', '/home.js': 'home.js', '/plug': 'plug.html', '/plug.js': 'plug.js', '/fonts/shoulders.woff2': 'fonts/shoulders.woff2', '/fonts/alegreya-sans-500.woff2': 'fonts/alegreya-sans-500.woff2', '/fonts/alegreya-sans-800.woff2': 'fonts/alegreya-sans-800.woff2', '/': 'index.html', '/app.js': 'app.js', '/facade.js': 'facade.js' };
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', woff2: 'font/woff2', svg: 'image/svg+xml', png: 'image/png', txt: 'text/plain; charset=utf-8' };
+const FILES = { '/home': 'home.html', '/home.js': 'home.js', '/plug': 'plug.html', '/plug.js': 'plug.js', '/card.png': 'card.png', '/llms.txt': 'llms.txt', '/fonts/shoulders.woff2': 'fonts/shoulders.woff2', '/fonts/alegreya-sans-500.woff2': 'fonts/alegreya-sans-500.woff2', '/fonts/alegreya-sans-800.woff2': 'fonts/alegreya-sans-800.woff2', '/': 'index.html', '/app.js': 'app.js', '/facade.js': 'facade.js' };
 const squeeze = (b, q) => brotliCompressSync(b, { params: { [Z.BROTLI_PARAM_QUALITY]: q } }), takesBr = (q) => /\bbr\b/.test(q.headers['accept-encoding'] ?? '');
 const digest = (s) => createHash('sha256').update(s).digest();
 
@@ -47,7 +47,7 @@ export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log 
 
   // The first screen arrives with the record already in it: no spinner, and it still says something without scripts.
   const safe = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-  const front = (html, v = main.view()) => { if (!v) return html.replace('<!--phrase-->', 'This record has ended.').replace('id="first">null<', 'id="first">{"gone":true}<'); const h = v.home, says = { on: v.cuts[0]?.to === v.since ? h.words.on : 'Power\u2019s on.', off: h.words.off, quiet: v.guest ? 'This plug went quiet.' : 'Home went quiet.', never: 'No readings yet.' }[v.state]; return html.replace('<!--phrase-->', () => safe(says)).replace('id="first">null<', () => `id="first">${JSON.stringify(v).replace(/</g, '\\u003c')}<`); };
+  const front = (html, v = main.view(), host = '') => { if (/^[\w.-]+(:\d+)?$/.test(host)) html = html.replace('<!--card-->', `<meta property="og:title" content="Who Took Light"><meta property="og:description" content="When the power goes, your router goes with it. This agent lives somewhere else, so it still notices."><meta property="og:type" content="website"><meta property="og:url" content="https://${host}/"><meta property="og:image" content="https://${host}/card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="An apartment block at night. One window, the current hour, is lit by a candle."><meta name="twitter:card" content="summary_large_image">`); if (!v) return html.replace('<!--phrase-->', 'This record has ended.').replace('id="first">null<', 'id="first">{"gone":true}<'); const h = v.home, says = { on: v.cuts[0]?.to === v.since ? h.words.on : 'Power\u2019s on.', off: h.words.off, quiet: v.guest ? 'This plug went quiet.' : 'Home went quiet.', never: 'No readings yet.' }[v.state]; return html.replace('<!--phrase-->', () => safe(says)).replace('id="first">null<', () => `id="first">${JSON.stringify(v).replace(/</g, '\\u003c')}<`); };
   const send = (q, r, code, type, text) => { const br = text.length > 1000 && takesBr(q), out = br ? squeeze(text, 4) : Buffer.from(text); r.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', vary: 'accept-encoding', 'content-length': out.length, ...(br && { 'content-encoding': 'br' }) }); r.end(q.method === 'HEAD' ? undefined : out); };
   const json = (r, code, body) => send(r.req, r, code, 'application/json; charset=utf-8', JSON.stringify(body));
   const read = (q, max) => new Promise((ok, no) => { let n = 0; const parts = []; q.on('data', (d) => { n += d.length; if (n > max) { no(new BadBatch('Too much at once')); q.destroy(); } else parts.push(d); }); q.on('end', () => ok(Buffer.concat(parts).toString('utf8'))); q.on('error', no); });
@@ -88,7 +88,7 @@ export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log 
       }
       if (pathname === '/api/record') { guests.sweep(); if (onFile) filing.nudge(); return json(r, 200, main.view()); } // the quarter-hourly look-in lands here, so a silent home still gets filed
       const f = files.get(pathname); if (!f) return json(r, 404, { error: 'Nothing here' });
-      if (pathname === '/') return send(q, r, 200, f.type, front(f.body.toString('utf8')));
+      if (pathname === '/') return send(q, r, 200, f.type, front(f.body.toString('utf8'), main.view(), q.headers.host));
       r.setHeader('etag', f.tag); r.setHeader('cache-control', f.font ? 'public, max-age=31536000, immutable' : 'no-cache'); r.setHeader('vary', 'accept-encoding'); if (pathname === '/home' || pathname === '/plug') r.setHeader('x-robots-tag', 'noindex');
       if (q.headers['if-none-match'] === f.tag) { r.writeHead(304); return r.end(); }
       const br = f.small && takesBr(q), out = br ? f.small : f.body; if (br) r.setHeader('content-encoding', 'br');

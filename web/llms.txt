@@ -1,0 +1,12 @@
+# Who Took Light
+
+> When the power goes, your router goes with it. This agent lives somewhere else, so it still notices.
+
+An old phone in a wall socket at home reports to an agent on a Fly.io Sprite. The agent puts its own Sprite to sleep with an alarm set for when the next reading is overdue, so silence wakes it. It keeps three states only: power on, power off, not recorded. It files finished days in the household's own Box account and compares what the electricity company said with the record.
+
+- [Live page](/): one real home in Lagos
+- [The record as data](/api/record): everything the page shows
+- [Code, evidence and limits](https://github.com/emmanuelist/who-took-light)
+
+Runs on: a Fly.io Sprite, with the Box connector and a Custom API connector (OpenRouter, free models).
+Limits: one real home so far, watched for short periods. The home device needs Chrome, Edge or Samsung Internet. It can't say why the power went off.

@@ -14,19 +14,31 @@ const took = (c) => (!c.atLeast ? span(c.ms) : `at least ${c.ms < MIN ? `${Math.
 const span = (ms) => { const m = Math.round(ms / MIN), H = Math.floor(m / 60); return ms <= 0 ? '0\u00a0min' : m < 1 ? 'under a minute' : [H && `${H}\u00a0h`, (m % 60 || !H) && `${m % 60}\u00a0min`].filter(Boolean).join(' '); };
 
 const seen = () => (R && (R.state === 'on' || R.state === 'off') ? R.state : 'gap');
-const stateOf = (d, h) => { const now = d === 6 && h === nowH; if (own) return now ? own.state : d === 6 && h > nowH ? 'later' : 'gap'; if (!R) return 'gap'; return now ? seen() : R.days[d].hours[h].state; };
+// An hour seen only in part still shows what was seen: the shutter comes down over the rest.
+const hourOf = (d, h) => (own || !R || (d === 6 && h === nowH) ? null : R.days[d].hours[h]), room = (x) => (x.on + x.off < 1 ? 'gap' : x.on >= x.off ? 'on' : 'off');
+const stateOf = (d, h) => { if (d === 6 && h === nowH) return own ? own.state : seen(); if (d === 6 && h > nowH) return 'later'; const x = hourOf(d, h); return !x ? 'gap' : x.state === 'later' ? 'later' : room(x); };
+const coverOf = (d, h) => { const x = hourOf(d, h); if (!x || x.state === 'later' || room(x) === 'gap') return 0; const f = x.gap / (x.on + x.off + x.gap); return f < 0.04 ? 0 : Math.min(0.78, f); };
+g.innerHTML = '<div class="today" id="now"></div><div class="past" id="past"></div><p class="before" id="before"></p>';
 for (let d = 0; d < 7; d++) {
-  g.insertAdjacentHTML('beforeend', `<span class="dl ${d === 6 ? 'now-l' : ''}" style="--d:${d}"></span>`);
-  for (let h = 0; h < 24; h++) { const el = document.createElement('i'); el.style.cssText = `--d:${d};--h:${h}`; g.append(el); cells.push({ el, d, h, id: d * 24 + h, get now() { return d === 6 && h === nowH; }, state: () => stateOf(d, h) }); }
+  if (d < 6) $('past').insertAdjacentHTML('beforeend', `<span class="dl"></span>`);
+  for (let h = 0; h < 24; h++) { const el = document.createElement('i'), no = d === 6 ? document.createElement('span') : null; if (no) { no.className = 'no'; no.textContent = two(h); } $(d === 6 ? 'now' : 'past').append(el, ...(no ? [no] : [])); cells.push({ el, no, d, h, id: d * 24 + h, get now() { return d === 6 && h === nowH; }, state: () => stateOf(d, h), cover: () => coverOf(d, h) }); }
 }
-for (let h = 0; h < 24; h++) g.insertAdjacentHTML('beforeend', `<span class="t${h % 6 ? '' : ' six'}" style="--h:${h}">${two(h)}:00</span>`);
-g.insertAdjacentHTML('beforeend', '<span class="ledge"></span>');
-const phone = matchMedia('(max-width:699px)');
-/** Which floor an hour sits on. On phones the building turns so the current hour is always in view. */
-function floors() { const top = phone.matches ? Math.min(23, nowH + 1) : 23, wraps = top < 23, floor = (h) => (h <= top ? top - h : top + 1 + 24 - h); g.classList.toggle('wraps', wraps); g.querySelector('.ledge').style.setProperty('--p', top + 1); cells.forEach((c) => c.el.style.setProperty('--p', floor(c.h))); g.querySelectorAll('.t').forEach((e, h) => e.style.setProperty('--p', floor(h))); }
-phone.addEventListener('change', () => { paint(); pin(); });
+for (const h of [0, 6, 12, 18]) $('past').insertAdjacentHTML('beforeend', `<span class="t" style="grid-column:${h + 2}/span 6">${two(h)}:00</span>`);
+const wide = matchMedia('(min-width:1160px)'); let per = 12, first = 6; // hours on a floor today, and the first day with anything recorded
+/** The building has a floor for every day it was watched. Today gets big windows, and rises through the day: no floor is built before its first hour. */
+function floors() {
+  per = own ? (wide.matches ? 6 : 3) : wide.matches ? 12 : 6; const a = own ? from() : 0, z = own ? a + 5 : Math.min(23, (Math.floor(nowH / per) + 1) * per - 1), tall = Math.floor((z - a) / per) + 1;
+  first = own || !R ? 6 : R.days.findIndex((x) => x.on + x.off > 0); if (first < 0) first = 6;
+  g.style.setProperty('--per', per); g.style.setProperty('--tall', tall); g.style.setProperty('--past', 6 - first);
+  for (const c of cells) { const show = c.d === 6 ? c.h >= a && c.h <= z : c.d >= first; c.el.hidden = !show; if (c.no) c.no.hidden = !show; if (!show) continue;
+    if (c.d < 6) { c.el.style.gridArea = `${6 - c.d}/${c.h + 2}`; continue; }
+    const n = c.h - a, r = 2 * (tall - 1 - Math.floor(n / per)) + 1, col = (n % per) + 1; c.el.style.gridArea = `${r}/${col}`; c.no.style.gridArea = `${r + 1}/${col}`; c.no.classList.toggle('is', c.now); }
+  g.querySelectorAll('.dl').forEach((e, d) => { e.hidden = d < first; e.style.gridArea = `${6 - d}/1`; e.textContent = days[d]; }); $('past').hidden = first === 6; g.querySelectorAll('.t').forEach((e) => { e.style.gridRow = 7 - first; });
+  $('before').hidden = !!own || !R || !!R.guest || first === 0; if (R && !own) $('before').textContent = R.state === 'never' ? 'A floor is added for every day it\u2019s watched.' : `Nobody was watching before ${first === 6 ? 'today' : full(R.days[first].from + 12 * HOUR).split(',')[0]}. A floor is added every day.`;
+}
+wide.addEventListener('change', () => { paint(); pin(); });
 const nowI = () => cells.findIndex((c) => c.now), from = () => Math.max(0, Math.min(18, nowH - 4)), out = (h) => !!own && (h < from() || h > from() + 5);
-function paint() { floors(); document.body.classList.toggle('zoom', !!own); g.style.setProperty('--top', from() + 7); cells.forEach((c, i) => { c.el.className = `w ${c.state()}${c.now ? ' now' : ''}${i === at && !c.now ? ' sel' : ''}${out(c.h) ? ' out' : ''}`; }); g.querySelectorAll('.t').forEach((e, h) => e.classList.toggle('out', out(h))); g.querySelectorAll('.dl').forEach((e, d) => { e.textContent = d === 6 ? 'Today' : days[d]; }); F?.refresh(); }
+function paint() { document.body.classList.toggle('zoom', !!own); floors(); cells.forEach((c, i) => { c.el.className = `w ${c.state()}${c.now ? ' now' : ''}${i === at && !c.now ? ' sel' : ''}`; c.el.style.setProperty('--c', c.cover()); }); $('hour').min = first * 24; F?.refresh(); }
 const NAMES = { on: 'power on', off: 'power off', gap: 'not recorded', later: 'later' };
 function told(c) { // an hour that was only partly on says so
   if (c.now || own) return NAMES[c.state()]; const x = R?.days[c.d].hours[c.h]; if (!x || x.state === 'later') return NAMES[c.state()];
@@ -37,8 +49,8 @@ function show(i) { if (i === at) return; cells[at]?.el.classList.remove('sel'); 
   const txt = `${c.d === 6 ? 'Today' : days[c.d]} ${two(c.h)}:00, ${told(c)}`; $('tag').textContent = i < 0 || c.now ? 'Now' : txt; $('hour').value = c.id; $('hour').setAttribute('aria-valuetext', c.now ? `Now, ${told(c)}` : txt); pin(); }
 const near = (e) => { let best = 0, bd = 1e9; cells.forEach((c, i) => { const r = c.el.getBoundingClientRect(); if (!r.width) return; const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom), k = dx * dx + dy * dy; if (k < bd) { bd = k; best = i; } }); return best; };
 g.addEventListener('pointermove', (e) => show(near(e))); g.addEventListener('pointerdown', (e) => show(near(e))); g.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') show(-1); });
-$('hour').addEventListener('input', (e) => { if (out(cells[+e.target.value].h)) e.target.value = cells[at < 0 ? nowI() : at].id; else show(+e.target.value); });
-$('hour').addEventListener('keydown', (e) => { const m = innerWidth >= 1160 ? { ArrowRight: 1, ArrowLeft: -1, ArrowUp: 24, ArrowDown: -24 } : { ArrowUp: 1, ArrowDown: -1, ArrowRight: 24, ArrowLeft: -24 }, k = m[e.key]; if (k == null) return; e.preventDefault(); const i = (at < 0 ? nowI() : at) + k; if (cells[i] && !out(cells[i].h)) show(i); });
+$('hour').addEventListener('input', (e) => { const c = cells[+e.target.value]; if (c.el.hidden) e.target.value = cells[at < 0 ? nowI() : at].id; else show(c.id); });
+$('hour').addEventListener('keydown', (e) => { const i = at < 0 ? nowI() : at, c = cells[i], up = c.d === 6 ? per : 24, down = c.d === 6 && c.h >= per && !cells[i - per].el.hidden ? per : 24, k = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: up, ArrowDown: -down }[e.key]; if (k == null) return; e.preventDefault(); const n = cells[i + k]; if (n && !n.el.hidden) show(i + k); });
 $('hour').addEventListener('focus', () => $('b').scrollIntoView({ block: 'nearest' }));
 addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') F?.look(0.5 + (e.clientX / innerWidth - 0.5) * 0.9, 0.35 + (e.clientY / innerHeight - 0.5) * 0.8); }, { passive: true });
 addEventListener('scroll', () => F?.look(0.5, 0.3 + (scrollY / innerHeight) * 0.8), { passive: true });
@@ -46,13 +58,13 @@ addEventListener('scroll', () => F?.look(0.5, 0.3 + (scrollY / innerHeight) * 0.
 // The words.
 function word(h, since, len, why, lang = 'en') { $('phrase').textContent = h; $('phrase').lang = lang; $('since').textContent = since; $('len').textContent = len; $('heard').textContent = why; }
 const speak = () => { $('announce').textContent = [$('phrase'), $('since'), $('len'), $('heard')].map((e) => e.textContent).filter(Boolean).map((s) => (/[.!?]$/.test(s) ? s : `${s}.`)).join(' '); };
-const ELSEWHERE = `A ${OF ? 'visitor\u2019s own device' : 'phone in a wall socket at home'} reports to an agent that lives somewhere else.`;
+const ELSEWHERE = OF ? 'A visitor\u2019s own device reports to this agent.' : 'An old phone in a wall socket at home reports to this agent.';
 function tell() {
   if (gone) return word('This record has ended.', 'A visitor\u2019s plug is kept for one day at most', '', 'Then every reading is deleted. Nothing from it is left.');
   if (!R) return word('Can\u2019t reach the agent.', 'Trying again', '', 'The record is safe where it is. This page just can\u2019t read it right now.');
   const w = R.home.words, long = span(R.now - R.since);
   if (R.state === 'never') word('No readings yet.', 'Waiting for the first one', '', ELSEWHERE);
-  else if (R.state === 'quiet') word(OF ? 'This plug went quiet.' : 'Home went quiet.', `Last heard at ${when(R.heard)}`, `${span(R.now - R.heard)} ago`, 'The power, the internet or the phone could be off. We don\u2019t guess. If the phone kept watching, its readings will fill this in.');
+  else if (R.state === 'quiet') word(OF ? 'This plug went quiet.' : 'Home went quiet.', `Last heard at ${when(R.heard)}`, `${span(R.now - R.heard)} ago`, 'It could be the power, the internet or the phone. We don\u2019t guess.');
   else if (R.state === 'off') word(w.off, `${R.sinceSeen ? 'Power off since' : 'Power was already off at'} ${when(R.since)}`, long, R.silent ? `${OF ? 'This plug' : 'Home'} has been silent since ${when(R.heard)}. Nobody has said the power is back.` : ELSEWHERE, w.lang);
   else { const c = R.cuts[0], just = c?.to === R.since && c; word(just ? w.on : 'Power\u2019s on.', just ? `Power back at ${when(R.since)}` : `On since at least ${when(R.since)}`, just ? `Off for ${took(just)}` : long, ELSEWHERE, just ? w.lang : 'en'); }
 }
@@ -68,7 +80,7 @@ function ledger() {
   if (R.home.promise) { $('panes').style.setProperty('--n', R.home.promise); $('panes').innerHTML = Array.from({ length: R.home.promise }, (_, i) => `<i style="--f:${Math.max(0, Math.min(1, today.on / HOUR - i)).toFixed(2)}"></i>`).join(''); $('todayt').textContent += ' Each pane is one promised hour.'; }
   $('week').textContent = span(sum('off')); $('weekt').textContent = `without power in seven days. On for ${span(sum('on'))}. Not recorded: ${span(sum('gap'))}.`;
   const rows = R.cuts.map((c) => `<tr><td>${c.startSeen ? when(c.from) : `By ${when(c.from)}<small>Already off when we looked</small>`}</td><td>${c.to === null ? 'Still off' : c.endSeen ? when(c.to) : `Not known<small>Last seen off ${when(c.to)}</small>`}</td><td>${took(c)}</td></tr>`), open = $('log').querySelector('details')?.open;
-  $('log').innerHTML = rows.length ? table(rows.slice(0, 6)) + (rows.length > 6 ? `<details${open ? ' open' : ''}><summary>Show ${rows.length - 6} earlier</summary>${table(rows.slice(6))}</details>` : '') : quietly(any ? 'No cuts recorded so far.' : 'The first cut will appear here.');
+  const blip = R.cuts.map((c) => c.atLeast && c.ms < MIN && c.to !== null), main = rows.filter((_, i) => !blip[i]), rest = [...main.slice(5), ...rows.filter((_, i) => blip[i])], some = main.length > 5 ? 'more' : 'under a minute'; $('log').innerHTML = rows.length ? (main.length ? table(main.slice(0, 5)) : '') + (rest.length ? `<details${open || !main.length ? ' open' : ''}><summary>Show ${rest.length} ${some}</summary>${table(rest)}</details>` : '') : quietly(any ? 'No cuts recorded so far.' : 'The first cut will appear here.');
   $('write').hidden = !!OF || !R.cuts.length || $('sheet').open;
   const SAID = { on: 'Power on', off: 'Power off', quiet: OF ? 'This plug went quiet' : 'Home went quiet', 'quiet-off': `${OF ? 'This plug' : 'Home'} went quiet with the power off` }; $('notes').hidden = !R.notices.length; $('noted').innerHTML = R.notices.slice(0, 6).map((n, i) => `<li><time datetime="${new Date(n.at).toISOString()}">${when(n.at)}</time><span>${n.state === 'off' && R.notices[i + 1]?.state === 'quiet-off' ? 'Heard again. Power still off' : SAID[n.state]}${n.woke ? '. The silence woke the agent.' : '.'}</span></li>`).join('');
   $('papers').hidden = !R.filed?.length; $('filed').innerHTML = (R.filed ?? []).map((f) => `<li><time datetime="${new Date(f.at).toISOString()}">${when(f.at)}</time><span>${f.name}${f.version < 2 ? '' : /^\d/.test(f.name) ? ', corrected' : `, updated ${f.version - 1} ${f.version > 2 ? 'times' : 'time'}`}</span></li>`).join('');

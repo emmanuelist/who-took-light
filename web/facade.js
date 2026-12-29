@@ -12,14 +12,14 @@ float box(vec2 a,vec2 lo,vec2 hi){vec2 d=max(lo-a,a-hi);return length(max(d,0.))
 float n2(vec2 a){vec2 i=floor(a),f=fract(a);f=f*f*(3.-2.*f);float k=dot(i,vec2(1.,57.));return mix(mix(h1(k),h1(k+1.),f.x),mix(h1(k+57.),h1(k+58.),f.x),f.y);}
 vec3 lampCol(float s){return mix(vec3(1.,.68,.27),vec3(1.,.84,.52),h1(s+3.));}
 void main(){
-  float state=floor(inf.x+.01),was=floor(fract(inf.x+.01)*10.),seed=inf.y,age=inf.z,now=inf.w; // 0 power on, 1 power off, 2 not recorded, 3 later
+  float state=mod(floor(inf.x+.01),10.),cover=floor(inf.x/10.+.001)/100.,was=floor(fract(inf.x+.01)*10.),seed=inf.y,age=inf.z,now=inf.w; // 0 power on, 1 power off, 2 not recorded, 3 later
   // How lit the room is. The current window follows the power; the others light up once, in the order the hours happened.
   float lev=now>.5?on:state<.5?smoothstep(0.,.18,open-pow(seed/167.,.8)*1.02-h1(seed)*.08):0.;
   float glow=mix(1.,.46,smoothstep(0.,5.,age))*(now>.5?1.:mains); vec2 W=size;
   float d=box(p,vec2(0.),W);
   if(pass<.5){ // light spilling onto the wall
     float a=0.; vec3 c=vec3(1.,.55,.20);
-    if(state<.5) a=.19*glow*lev*exp(-max(d,0.)/(pad*.26))*mix(.35,1.3,smoothstep(0.,W.y,p.y));
+    if(state<.5) a=.19*(1.-cover*.8)*glow*lev*exp(-max(d,0.)/(pad*.26))*mix(.35,1.3,smoothstep(0.,W.y,p.y));
     if(now>.5){ float room=.95*lev*exp(-max(d,0.)/(pad*.46)),wick=.62*cand*(.86+.14*sin(t*7.+sin(t*3.1)*2.))*exp(-max(d,0.)/(pad*.44)); if(state>1.5){room=0.;wick=0.;}
       a=room+wick; c=(vec3(1.,.80,.42)*room+vec3(1.,.52,.18)*wick)/max(a,.001);}
     if(d<0.) a=0.; a*=smoothstep(pad,pad*.7,d); o=vec4(c*a,0.); return; }
@@ -38,10 +38,11 @@ void main(){
   vec2 u=g/W; float under=smoothstep(0.,.22,u.y);
   if(state>1.5&&state<2.5){ // the shutter comes down over whatever was there, each at its own moment
     float edge=clamp(roll*1.7-h1(seed+13.)*.7,0.,1.); edge*=edge; if(u.y>edge){ state=was; lev=was<.5?1.:0.; } }
+  if(cover>0.&&state<1.5){ if(u.y<cover) state=2.; else under=min(under,.35+.65*smoothstep(cover,cover+.10,u.y)); } // a shutter part of the way down: the rest of that hour wasn't seen
   if(state>1.5&&state<2.5){ // roller shutter: nobody was watching
     float pitch=max(3.,W.y/9.), f=fract(g.y/pitch); float s=.55+.45*sin(f*6.283+.6);
     col=mix(vec3(.17,.235,.25),vec3(.40,.50,.52),s*s)*mix(.45,1.,under); col*=mix(.94,1.06,n2(g*.5+seed));
-    col+=.10*smoothstep(.9,1.,u.y)*step(.1,u.x); o=vec4(col,1.); return; }
+    col+=.10*smoothstep(.9,1.,u.y)*step(.1,u.x); if(cover>0.) col=mix(col,vec3(.50,.60,.61),smoothstep(cover-.055,cover-.03,u.y)*.8); o=vec4(col,1.); return; }
   if(state>2.5){ // new glass with builder's tape
     float a=abs(u.y-u.x),b=abs(u.y-1.+u.x),w=.055; float tp=1.-smoothstep(w,w+.03,min(a,b));
     col=vec3(.055,.095,.11)+tp*vec3(.12,.15,.15); col*=mix(.6,1.,under); o=vec4(col,1.); return; }
@@ -105,7 +106,7 @@ function facade(canvas, cells) {
   function measure() {
     dpr = Math.min(2, Math.max(1.5, devicePixelRatio || 1)); const b = canvas.getBoundingClientRect();
     canvas.width = Math.round(b.width * dpr); canvas.height = Math.round(b.height * dpr);
-    const data = []; for (const c of cells) { const r = c.el.getBoundingClientRect(); if (!r.width) continue; data.push((r.left - b.left) * dpr, (r.top - b.top) * dpr, r.width * dpr, r.height * dpr, CODE[c.state()] + (c.was || 0) / 10, c.id, 6 - c.d, c.now ? 1 : 0); }
+    const data = []; for (const c of cells) { const r = c.el.getBoundingClientRect(); if (!r.width) continue; data.push((r.left - b.left) * dpr, (r.top - b.top) * dpr, r.width * dpr, r.height * dpr, CODE[c.state()] + (c.was || 0) / 10 + 10 * Math.round(100 * (c.cover?.() || 0)), c.id, 6 - c.d, c.now ? 1 : 0); }
     last = performance.now(); count = data.length / 8; gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.DYNAMIC_DRAW); draw(last);
   }
   function draw(ms) {
