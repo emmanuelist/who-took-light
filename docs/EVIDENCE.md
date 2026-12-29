@@ -10,5 +10,5 @@
 | # | Date | What | Proof |
 |---|---|---|---|
 | E-001 | 2026-12-29 | Record rules, refusals, resends, wrong clocks, alarm | `npm test`: 19 of 19 |
-| E-003 | 2026-12-29 | Filing rules: sent once, new version on change, no second copy, recovers from refusals, limits and a binned folder. **Stand-in for Box, not Box itself** | `npm test`: 32 of 32 |
+| E-003 | 2026-12-29 | Filing rules: sent once, new version on change, no second copy, recovers from refusals, limits and a binned folder. **Stand-in for Box, not Box itself** | `npm test`: 34 of 34 |
 | E-002 | 2026-12-29 | Wifi and power die together: silence wakes the agent, then the true times fill in | docs/evidence/E-002-silence.txt |
