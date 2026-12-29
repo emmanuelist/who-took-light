@@ -16,7 +16,7 @@ function store() { if (queue.length > 30_000) { const i = queue.findIndex((r) =>
 let stamp = 0; const tick = () => { const t = Date.now(); stamp = t > stamp || stamp - t > 1000 ? t : stamp + 1; return stamp; };
 function add(kind) { queue.push({ session, at: tick(), kind, on: kind === 'hidden' ? null : battery.charging, level: battery.level }); store(); send(); }
 async function send() {
-  if (sending || !queue.length || (guest && over)) return; sending = true;
+  if (sending || !queue.length || (guest && (over || document.hidden))) return; // a visitor who leaves the page just goes silent; the reading that says so is sent when they return sending = true;
   try {
     while (queue.length) {
       const who = queue[0].session, batch = []; for (const r of queue) { if (r.session !== who || batch.length === 400) break; batch.push(r); }
@@ -36,7 +36,7 @@ function look() {
   if (last === null) add('open'); else if (battery.charging !== last) add(battery.charging ? 'on' : 'off');
   last = battery.charging; say(last ? 'Power on' : 'Power off', last ? 'on' : 'off'); status();
 }
-async function wake() { try { await navigator.wakeLock.request('screen'); } catch { $('tip').textContent = 'This device may let its screen sleep. Set the screen timeout as long as it goes, and turn off battery saver.'; } }
+async function wake() { try { await navigator.wakeLock.request('screen'); } catch { if (!guest) $('tip').textContent = 'This device may let its screen sleep. Set the screen timeout as long as it goes, and turn off battery saver.'; } }
 (async () => {
   if (!navigator.getBattery) { say('Wrong browser', 'wait'); $('sent').textContent = 'Open this link in Chrome, Edge or Samsung Internet. Other browsers can\u2019t see the charger.'; return; }
   if (guest === null) return;

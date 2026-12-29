@@ -7,3 +7,10 @@ A visitor's journey on the test Sprite, 2026-12-29, times in WAT, in real time. 
 14:05:34 14:05:33 Power on. 14:05:12 You went quiet with the power off. The silence woke the agent. 14:02:38 Power off. 14:02:33 Power on.
 14:05:37 deleted, and the watch link now answers 410
 14:05:37 errors 0
+
+Leaving by closing the tab, same day, test Sprite, in real time:
+14:17:56 watched
+14:17:56 tab closed
+14:20:52 It noticed at 14:20:26 | Your silence woke it up. It can’t know whether you had power while this page was out of sight, so it marked that time as not recorded.
+14:20:52 14:20:52 Power on. 14:20:26 You went quiet. The silence woke the agent. 14:17:53 Power on.
+14:20:53 deleted

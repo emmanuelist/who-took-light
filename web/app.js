@@ -152,7 +152,7 @@ $('try').onclick = async () => { if (busy) return; busy = true; wakeSound(); scr
 
 // Let the agent watch this device too, for a day. From here on its readings do leave the device, so it only starts with a press.
 let mine = null; try { mine = JSON.parse(localStorage.getItem('guest')); if (!(mine?.ends > Date.now())) mine = null; } catch { /* no storage: nothing to come back to */ }
-if (mine) { $('watchme').firstChild.textContent = 'Back to your watched plug'; if (OF !== mine.id) { $('extra').hidden = false; also('See your own plug\u2019s record', () => { location.href = `/at/${mine.id}`; }); } }
+if (mine) { $('watchme').firstChild.textContent = 'Back to your watched plug'; if (OF !== mine.id) { $('extra').hidden = false; also('Back to your own plug', () => { location.href = '/plug'; }); } }
 $('watchme').onclick = async () => { if (mine) { location.href = '/plug'; return; } const b = $('watchme'), was = $('offert').textContent; b.disabled = true; $('offert').textContent = 'Asking the agent.';
   try { const r = await fetch('/api/guests', { method: 'POST', headers: { 'content-type': 'application/json', 'x-from': 'plug' }, body: JSON.stringify({ tz: Intl.DateTimeFormat().resolvedOptions().timeZone }), signal: AbortSignal.timeout(20_000) }), g = await r.json(); if (!r.ok) { $('offert').textContent = g.error; b.disabled = false; return; } location.href = `/plug#${g.key}.${g.id}.${g.ends}`; }
   catch { $('offert').textContent = `Couldn\u2019t reach the agent. Try again. ${was}`; b.disabled = false; } };
