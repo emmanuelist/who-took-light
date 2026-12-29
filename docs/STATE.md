@@ -1,10 +1,10 @@
 # State
-_Last verified: 2026-12-29 17:45 WAT_
+_Last verified: 2026-12-29 18:19 WAT_
 
 **Thesis:** When the power goes, your router goes with it. This agent lives somewhere else, so it still notices.
-**Milestone:** M1 · Walking skeleton (due 2026-12-30T08:55Z) · **Deadline:** 2027-01-02T07:59Z
-**Next action:** the builder watches the new 85-second film with sound, posts it, then sends the form with the link to the post.
-**Needs the builder:** a card on the Fly account so the demo stays up while judges look; the phone back on the real home's page; a public Box link to the list of cuts, for the page; the post and the form; exact supply band.
+**Milestone:** M5 · Submitted on 2026-12-29, results by 7 January. From here only fixes, evidence and copy · **Deadline:** 2027-01-02T07:59Z
+**Next action:** keep the live page up and reporting while judges look; after midnight WAT, check whether the first finished day reached Box.
+**Needs the builder:** a card on the Fly account so the demo stays up while judges look; the phone back on the real home's page; a public Box link to the list of cuts, for the page; exact supply band.
 
 ## Works (verified this session)
 | What | Checked by | Evidence |
