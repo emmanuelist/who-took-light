@@ -3,7 +3,7 @@ _Last verified: 2026-12-29 16:45 WAT_
 
 **Thesis:** When the power goes, your router goes with it. This agent lives somewhere else, so it still notices.
 **Milestone:** M1 · Walking skeleton (due 2026-12-30T08:55Z) · **Deadline:** 2027-01-02T07:59Z
-**Next action:** finish the film, then the post and the form.
+**Next action:** the builder posts the film, then sends the form with the link to the post.
 **Needs the builder:** a card on the Fly account so the demo stays up while judges look; the phone back on the real home's page; the post and the form; exact supply band.
 
 ## Works (verified this session)

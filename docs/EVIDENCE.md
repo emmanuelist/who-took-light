@@ -8,8 +8,11 @@
 | C-5 | The silence woke the agent after about two and a half minutes; times filled in later were within 15 ms | README | E-002 | verified on a test Sprite with a pretend charger | 2026-12-29 |
 | C-6 | Files in Box match what the agent sent | README | E-005 | verified | 2026-12-29 |
 | C-7 | Visitors can link a device, and their readings are deleted within 24 hours or on request | README | E-006, `npm test` | verified; the 24-hour limit by test only | 2026-12-29 |
-| C-8 | The README's steps run from a clean clone, 72 tests, no packages | README | clean clone, 2026-12-29 15:07 WAT; seven tests added since | verified for 65, re-run before submitting | 2026-12-29 |
+| C-8 | The README's steps run from a clean clone, 72 tests, no packages | README | clean clone of 4a30ef9: 72 of 72, starts, every README link answers | verified | 2026-12-29 |
 | C-9 | SvitloBot, by students in Ukraine, reports the power as off after a few minutes without a signal, and its rules say lost internet can be read the same way | README | svitlobot.in.ua, /faq and /rules, read 2026-12-29 | verified | 2026-12-29 |
+| C-10 | They took light in Lagos at 15:03 on 29 December, and the agent had noticed by 15:03 | post, film | E-009 | verified: a real phone and a real cut, recorded by the test home | 2026-12-29 |
+| C-11 | The silence woke the agent at 16:09:36, after it last heard from the device at 16:07:03 | film | recorded on the test Sprite with a pretend charger, and labelled so in the film | verified | 2026-12-29 |
+| C-12 | Each finished day goes to the household's own Box account | README | E-005 shows the list of cuts and raw readings; no finished day has been filed yet | unverified: check after the first midnight | 2026-12-29 |
 | C-3 | A phone in a wall socket at home reports to the agent | public page | E-004 | qualified: about six minutes so far, start and end of the cut not seen | 2026-12-29 |
 
 ## Proofs
