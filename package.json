@@ -4,11 +4,14 @@
   "private": true,
   "type": "module",
   "description": "When the power goes, your router goes with it. This agent lives somewhere else, so it still notices.",
-  "engines": { "node": ">=26" },
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "check": "for f in agent/*.mjs web/*.js test/*.mjs; do node --check $f || exit 1; done",
     "test": "node --test test/",
     "compare": "node scripts/compare.mjs",
     "start": "node agent/server.mjs"
-  }
+  },
+  "license": "MIT"
 }

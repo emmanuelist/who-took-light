@@ -135,4 +135,6 @@ Open `http://localhost:8080/home#` followed by your key on the device that will 
 
 Claude Code wrote the code, tests and documentation, directed by the builder, who also tested it on a real phone in a real socket. While running, the agent uses a free AI model for one job: finding the claims in a company's message. The demo film's narrator is a computer voice, [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0).
 
-Fonts: Big Shoulders and Alegreya Sans, under the SIL Open Font License ([licences](web/fonts)).
+## Licence
+
+The code is under the [MIT licence](LICENSE). The fonts are separate: Big Shoulders and Alegreya Sans, under the SIL Open Font License ([licences](web/fonts)).
