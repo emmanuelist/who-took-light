@@ -84,7 +84,7 @@ Everything claimed here, with what's proven and what isn't, is in [docs/EVIDENCE
 Node 26, no packages to install.
 
 ```sh
-npm test                                   # 68 tests, no keys, no network
+npm test                                   # 72 tests, no keys, no network
 
 mkdir -p data && openssl rand -hex 24 > data/key
 echo '{"place":"My home","tz":"Europe/London","promise":null,"words":{"on":"Power’s back.","off":"Power’s out.","lang":"en"}}' > data/home.json

@@ -15,8 +15,8 @@ import { makeFiling, papers, FOLDER } from './filing.mjs';
 import '../web/words.js';
 
 const ROOT = dirname(import.meta.dirname);
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', woff2: 'font/woff2', svg: 'image/svg+xml', png: 'image/png', txt: 'text/plain; charset=utf-8' };
-const FILES = { '/home': 'home.html', '/home.js': 'home.js', '/plug': 'plug.html', '/plug.js': 'plug.js', '/card.png': 'card.png', '/llms.txt': 'llms.txt', '/fonts/shoulders-850.woff2': 'fonts/shoulders-850.woff2', '/fonts/alegreya-sans-500.woff2': 'fonts/alegreya-sans-500.woff2', '/fonts/alegreya-sans-800.woff2': 'fonts/alegreya-sans-800.woff2', '/': 'index.html' };
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', woff2: 'font/woff2', svg: 'image/svg+xml', ico: 'image/x-icon', png: 'image/png', txt: 'text/plain; charset=utf-8' };
+const FILES = { '/home': 'home.html', '/home.js': 'home.js', '/plug': 'plug.html', '/plug.js': 'plug.js', '/card.png': 'card.png', '/icon.svg': 'icon.svg', '/apple-touch-icon.png': 'apple-touch-icon.png', '/favicon.ico': 'favicon.ico', '/llms.txt': 'llms.txt', '/fonts/shoulders-850.woff2': 'fonts/shoulders-850.woff2', '/fonts/alegreya-sans-500.woff2': 'fonts/alegreya-sans-500.woff2', '/fonts/alegreya-sans-800.woff2': 'fonts/alegreya-sans-800.woff2', '/': 'index.html' };
 const SCRIPTS = ['words.js', 'facade.js', 'app.js']; // these travel inside the page, so the first screen needs one answer and not four
 const squeeze = (b, q) => brotliCompressSync(b, { params: { [Z.BROTLI_PARAM_QUALITY]: q } }), takesBr = (q) => /\bbr\b/.test(q.headers['accept-encoding'] ?? '');
 const digest = (s) => createHash('sha256').update(s).digest();
@@ -26,7 +26,7 @@ export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log 
   const secret = readFileSync(join(data, 'key'), 'utf8').trim(); if (secret.length < 24) throw new Error('The key file is missing or too short. Make one with: openssl rand -hex 24');
   const key = digest(secret), home = JSON.parse(readFileSync(join(data, 'home.json'), 'utf8'));
   const store = openStore(join(data, 'record.db'));
-  const files = new Map(Object.entries(FILES).filter(([, f]) => existsSync(join(web, f))).map(([url, f]) => { const body = readFileSync(join(web, f)), font = f.endsWith('.woff2'); return [url, { body, small: font ? null : squeeze(body, 11), font, type: TYPES[f.split('.').pop()], tag: `"${createHash('sha256').update(body).digest('base64url').slice(0, 16)}"` }]; }));
+  const files = new Map(Object.entries(FILES).filter(([, f]) => existsSync(join(web, f))).map(([url, f]) => { const body = readFileSync(join(web, f)), font = f.endsWith('.woff2'); return [url, { body, small: font || f.endsWith('.png') ? null : squeeze(body, 11), font, type: TYPES[f.split('.').pop()], tag: `"${createHash('sha256').update(body).digest('base64url').slice(0, 16)}"` }]; }));
   const scripts = SCRIPTS.filter((f) => existsSync(join(web, f))).map((f) => readFileSync(join(web, f), 'utf8')), inline = scripts.map((s) => `<script>${s}</script>`).join('');
   const POLICY = `default-src 'none'; script-src 'self'${scripts.map((s) => ` 'sha256-${digest(s).toString('base64')}'`).join('')}; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
   let open = 0, touched = -Infinity;
@@ -39,7 +39,7 @@ export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log 
 
   // Filing reads the whole record, not only the week on show, so the list of cuts never loses an old one.
   // One folder per home: a test home can never land among a real home's papers.
-  const filing = makeFiling({ store, now, log, every: 55_000, folder: `${FOLDER}, ${home.place}`, ...how, gather: () => { const t = now(), rs = store.readings(0), list = stretches(rs, t + 1); return papers({ home, list, readings: rs, days: week(list, t, home.tz), now: t }); } });
+  const gather = () => { const t = now(), rs = store.readings(0), list = stretches(rs, t + 1); return papers({ home, list, readings: rs, days: week(list, t, home.tz), now: t }); }, filing = makeFiling({ store, now, log, every: 55_000, folder: `${FOLDER}, ${home.place}`, ...how, gather });
 
   const ask = makeReader({ store, now, log, ...reader }); let reading = 0;
   /** Reads what the company said and holds it against the record. The message itself is never stored. */
@@ -52,8 +52,11 @@ export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log 
   // The first screen arrives with the record already in it: no spinner, and it still says something without scripts.
   const safe = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   const front = (html, v = main.view(), host = '') => { if (/^[\w.-]+(:\d+)?$/.test(host)) html = html.replace('<!--card-->', `<meta property="og:title" content="Who Took Light"><meta property="og:description" content="When the power goes, your router goes with it. This agent lives somewhere else, so it still notices."><meta property="og:type" content="website"><meta property="og:url" content="https://${host}/"><meta property="og:image" content="https://${host}/card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="An apartment block at night. One window, the current hour, is lit by a candle."><meta name="twitter:card" content="summary_large_image">`);
-    const w = Words.tell(v), h = v && Words.hour(v), was = v ? v.days.findIndex((d) => d.on + d.off > 0) : -1, past = was < 0 ? 0 : 6 - was, put = { phrase: w.phrase, since: w.since, len: w.len, heard: w.heard, place: v?.home.place ?? '' };
+    const w = Words.tell(v), h = v && Words.hour(v), was = v ? v.days.findIndex((d) => d.on + d.off > 0) : -1, past = was < 0 ? 0 : 6 - was, put = { phrase: w.phrase, since: w.since, len: w.len, heard: w.heard, place: v?.home.place ?? '', last: Words.last(v)?.text ?? '' };
     for (const [k, t] of Object.entries(put)) html = html.replace(`<!--${k}-->`, () => safe(t)); if (v) html = html.replace('id="g"', `id="g" style="--tn:${Math.floor(h / 6) + 1};--tw:${Math.floor(h / 12) + 1};--past:${past};--any:${past ? 1 : 0};--all:${past > 5 ? 1 : 0}"`); // the building's own height, before it is built
+    if (v) html = html.replace('href="/icon.svg"', () => `href="${Words.iconUrl(v.state === 'on' || v.state === 'off' ? v.state : 'gap')}"`);
+    if (put.last) html = html.replace('id="last" type="button" hidden', 'id="last" type="button"');
+    html = html.replace('<!--table-->', () => (v?.cuts.length ? `<table><thead><tr><th>Power went off</th><th>Came back</th><th>Time without</th></tr></thead><tbody>${Words.rows(v).map((x) => `<tr>${x.map((y) => `<td>${safe(y)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p>No cuts recorded.</p>'));
     return html.replace('id="first">null<', () => `id="first">${JSON.stringify(v ?? { gone: true }).replace(/</g, '\\u003c')}<`).replace('<!--scripts-->', () => inline);
   };
   const send = (q, r, code, type, text) => { const br = text.length > 1000 && takesBr(q), out = br ? squeeze(text, 4) : Buffer.from(text); r.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', vary: 'accept-encoding', 'content-length': out.length, ...(br && { 'content-encoding': 'br' }) }); r.end(q.method === 'HEAD' ? undefined : out); };
@@ -95,6 +98,7 @@ export function makeServer({ data, web = join(ROOT, 'web'), now = Date.now, log 
         return g ? json(r, 200, g.view()) : json(r, 410, { error: 'This record has ended', gone: true });
       }
       if (pathname === '/api/record') { guests.sweep(); if (onFile) filing.nudge(); return json(r, 200, main.view()); } // the quarter-hourly look-in lands here, so a silent home still gets filed
+      if (pathname === '/cuts.csv') return send(q, r, 200, 'text/plain; charset=utf-8', gather().find((p) => p.name === 'Cuts.csv')?.body ?? 'No cuts recorded.\n');
       const f = files.get(pathname); if (!f) return json(r, 404, { error: 'Nothing here' });
       if (pathname === '/') return send(q, r, 200, f.type, front(f.body.toString('utf8'), main.view(), q.headers.host));
       r.setHeader('etag', f.tag); r.setHeader('cache-control', f.font ? 'public, max-age=31536000, immutable' : 'no-cache'); r.setHeader('vary', 'accept-encoding'); if (pathname === '/home' || pathname === '/plug') r.setHeader('x-robots-tag', 'noindex');

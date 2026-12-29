@@ -69,3 +69,6 @@ test('a time nobody was watching up to is never called a contradiction', () => {
   // Seen coming back, then a gap, then their time.
   const back = [...watched([[at(9), at(10)]], at(8), at(10, 20)), ...watched([], at(11, 30), at(12))]; assert.equal(check('came_back', 'at 11am', back, at(12)).verdict, 'unknown'); assert.equal(check('came_back', 'at 10:18am', back, at(12)).verdict, 'differs', 'watched all the way');
 });
+test('minutes apart always match the two times shown, whatever the seconds were', () => {
+  const rs = watched([[at(15, 3) + 40_000, at(17)]], at(6) + 40_000), c = check('went_off', 'The power went off at 3:30pm', rs); assert.equal(c.verdict, 'differs'); assert.match(c.letter, /15:03.*27\s?min earlier/);
+});

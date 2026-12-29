@@ -69,3 +69,19 @@ test('the first answer carries the words, the scripts and permission to run exac
   for (const x of scripts) assert.ok(policy.includes(`'sha256-${createHash('sha256').update(x).digest('base64')}'`)); assert.ok(!/script-src[^;]*unsafe/.test(policy));
   assert.match(html, /No readings yet\./); assert.match(html, /Waiting for the first one/); assert.ok(!/<!--(phrase|since|len|heard|place|scripts)-->/.test(html));
 });
+test('a quiet page still tells the last cut, on screen, without scripts and as plain data', async (t) => {
+  const s = await start(t), t0 = s.clock.t; let html = await (await fetch(s.url)).text();
+  assert.match(html, /id="last" type="button" hidden/, 'no cut, no button'); assert.match(html, /No cuts recorded\./); assert.equal(await (await fetch(`${s.url}/cuts.csv`)).text(), 'No cuts recorded.\n');
+  await s.post(batch(t0, [{ at: t0 - 6 * MIN, kind: 'open', on: true }, { at: t0 - 5 * MIN, kind: 'off', on: false }, ...[4, 3].map((m) => ({ at: t0 - m * MIN, kind: 'beat', on: false })), { at: t0 - 2 * MIN - 1000, kind: 'hidden', on: null }]));
+  s.clock.t = t0 + 30 * MIN; const v = await s.get(); assert.equal(v.state, 'quiet'); const said = Words.last(v); assert.match(said.text, /^Last cut: off at .+, for at least [12]\u00a0min$/);
+  html = await (await fetch(s.url)).text(); assert.ok(html.includes(said.text)); assert.doesNotMatch(html, /id="last" type="button" hidden/); assert.match(html, /<td>Not known, last seen off /); assert.match(await (await fetch(`${s.url}/cuts.csv`)).text(), /at least/);
+});
+test('a cut that just ended is told by the headline, and a cut going on is never called the last one', () => {
+  const home = { tz: 'Africa/Lagos' }, now = Date.now(), cut = { from: now - 9 * MIN, to: now - 4 * MIN, ms: 5 * MIN, startSeen: true, endSeen: true, atLeast: false }, going = { ...cut, to: null };
+  assert.equal(Words.last({ home, now, state: 'on', since: cut.to, cuts: [cut] }), null); assert.equal(Words.last({ home, now, state: 'off', since: going.from, cuts: [going, cut] }), null);
+  assert.equal(Words.last({ home, now, state: 'quiet', cuts: [going] }), null); assert.equal(Words.last({ home, now, state: 'quiet', cuts: [{ ...cut, ms: 20_000 }] }), null, 'seconds are not worth a headline'); assert.equal(Words.last(null), null);
+});
+test('the mark is served in every form a browser asks for, and it is the one drawing', async (t) => {
+  const s = await start(t); for (const [p, type] of [['/icon.svg', 'image/svg+xml'], ['/apple-touch-icon.png', 'image/png'], ['/favicon.ico', 'image/x-icon']]) { const r = await fetch(s.url + p); assert.equal(r.status, 200, p); assert.equal(r.headers.get('content-type'), type); if (p === '/icon.svg') assert.equal((await r.text()).trim(), Words.icon('off'), 'run the icon script again'); }
+  for (const p of ['/', '/home', '/plug']) assert.match(await (await fetch(s.url + p)).text(), /rel="icon"[^>]+svg/);
+});

@@ -65,3 +65,8 @@ The builder does not want long waits. Behaviour is shown with short tests on the
 **Decision:** a time the company gives is called different only if somebody was watching from that time to the one on the record. Otherwise the letter gives both times and asks if it is the same cut. When the phone itself says it is leaving, the page says what was last seen and does not call it silence. The letter leads with the latest cut of a minute or more.
 **Why:** a reviewer showed that "differs" could be wrong when nobody was watching in between.
 **Consequences:** some messages that E-007 shows as "differs" may now read "can't be compared". The README names SvitloBot and says what this does differently.
+
+## D-016 · The last cut keeps its candle, and the page explains itself when nobody is watching · 2026-12-29 · accepted
+**Decision:** when nothing is happening now, the page tells the last cut of a minute or more, always in the past tense, and its window keeps a candle. The page says that an old phone in a socket is what reports, in every state. In the plug test, the large key to let the agent watch arrives only after the visitor has pulled the plug and put it back. The cuts can be read as plain data at `/cuts.csv`, and as a table without scripts.
+**Why:** a second fresh review found that with the home's phone away, the page looked switched off.
+**Consequences:** the tab icon is one window from the building: a candle, a lit room or a shutter, following the record. It is drawn once, in `web/words.js`.

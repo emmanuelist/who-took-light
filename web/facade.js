@@ -12,16 +12,17 @@ float box(vec2 a,vec2 lo,vec2 hi){vec2 d=max(lo-a,a-hi);return length(max(d,0.))
 float n2(vec2 a){vec2 i=floor(a),f=fract(a);f=f*f*(3.-2.*f);float k=dot(i,vec2(1.,57.));return mix(mix(h1(k),h1(k+1.),f.x),mix(h1(k+57.),h1(k+58.),f.x),f.y);}
 vec3 lampCol(float s){return mix(vec3(1.,.68,.27),vec3(1.,.84,.52),h1(s+3.));}
 void main(){
-  float state=mod(floor(inf.x+.01),10.),cover=floor(inf.x/10.+.001)/100.,was=floor(fract(inf.x+.01)*10.),seed=inf.y,age=inf.z,now=inf.w; // 0 power on, 1 power off, 2 not recorded, 3 later
+  float state=mod(floor(inf.x+.01),10.),cover=floor(inf.x/10.+.001)/100.,was=floor(fract(inf.x+.01)*10.),seed=inf.y,age=inf.z,now=inf.w; // 0 power on, 1 power off, 2 not recorded, 3 later. now: 1 is this hour, .3 is the hour of the last cut, which keeps a candle
   // How lit the room is. The current window follows the power; the others light up once, in the order the hours happened.
   float lev=now>.5?on:state<.5?smoothstep(0.,.18,open-pow(seed/167.,.8)*1.02-h1(seed)*.08):0.;
   float glow=mix(1.,.46,smoothstep(0.,5.,age))*(now>.5?1.:mains); vec2 W=size;
-  float d=box(p,vec2(0.),W);
+  float d=box(p,vec2(0.),W); float wax=now>.5?cand:now>.2?1.:0.;
   if(pass<.5){ // light spilling onto the wall
     float a=0.; vec3 c=vec3(1.,.55,.20);
     if(state<.5) a=.19*(1.-cover*.8)*glow*lev*exp(-max(d,0.)/(pad*.26))*mix(.35,1.3,smoothstep(0.,W.y,p.y));
     if(now>.5){ float room=.95*lev*exp(-max(d,0.)/(pad*.46)),wick=.62*cand*(.86+.14*sin(t*7.+sin(t*3.1)*2.))*exp(-max(d,0.)/(pad*.44)); if(state>1.5){room=0.;wick=0.;}
       a=room+wick; c=(vec3(1.,.80,.42)*room+vec3(1.,.52,.18)*wick)/max(a,.001);}
+    else if(now>.2){ a=.5*(.86+.14*sin(t*7.+sin(t*3.1)*2.))*exp(-max(d,0.)/(pad*.40)); c=vec3(1.,.52,.18); }
     if(d<0.) a=0.; a*=smoothstep(pad,pad*.7,d); o=vec4(c*a,0.); return; }
   float px=max(1.,min(W.x,W.y)*.045), fr=now>.5?pad*.42:px*1.3;
   if(d>fr+px*2.5){discard;}
@@ -70,14 +71,14 @@ void main(){
   if(lev<.999){ // dark glass holds the sky
     vec3 room=col; col=mat*vec3(.018,.030,.036); float sheen=smoothstep(.0,.10,abs(fract((u.x*asp+u.y*.55+cam.x/res.x*.5+seed*.13)*.62)-.5)-.33);
     col+=mix(vec3(.050,.100,.118),vec3(.020,.045,.056),u.y)*(1.+.55*sheen)*mix(1.,.72,age/6.);
-    if(now>.5&&cand>.01){ // one candle
+    if(wax>.01){ // one candle
       float fl=.9+.1*sin(t*9.+sin(t*4.3)*2.); vec2 c=vec2((u.x-.5)*asp,u.y); float s=min(1.,asp*1.2);
-      float body=box(c,vec2(-.10,.66)*vec2(s,1.),vec2(.10,1.)*vec2(s,1.)); vec2 e=c-vec2(sin(t*2.3)*.006,.46); float fm=length(e*vec2(1.35/s+max(0.,-e.y)*2.6,1.))-.165*min(cand,1.15); fl*=cand;
+      float body=box(c,vec2(-.10,.66)*vec2(s,1.),vec2(.10,1.)*vec2(s,1.)); vec2 e=c-vec2(sin(t*2.3)*.006,.46); float fm=length(e*vec2(1.35/s+max(0.,-e.y)*2.6,1.))-.165*min(wax,1.15); fl*=wax;
       col+=mat*vec3(1.,.50,.18)*.62*fl/(1.+7.*dot(e,e)*2.2); col=mix(col,vec3(.96,.86,.66)*(.55+.45*smoothstep(1.,.6,c.y)),1.-smoothstep(0.,.014,body));
       col=mix(col,mix(vec3(1.,.55,.12),vec3(1.,.95,.72),smoothstep(0.,-.07,fm)),1.-smoothstep(0.,.016,fm)); col+=vec3(1.,.55,.18)*.62*fl*exp(-max(fm,0.)*6.); }
     col=mix(col,room,clamp(lev,0.,1.)); }
   col*=max(1.,lev);
-  float bar=W.x>40.*pad/9.&&W.y>44.*pad/9.?1.:0.; float mul=min(abs(u.x-.5)*W.x,abs(u.y-.36)*W.y); if(bar>.5&&now<.5) col*=mix(.22,1.,smoothstep(px*.45,px*.75,mul));
+  float bar=W.x>40.*pad/9.&&W.y>44.*pad/9.?1.:0.; float mul=min(abs(u.x-.5)*W.x,abs(u.y-.36)*W.y); if(bar>.5&&now<.2) col*=mix(.22,1.,smoothstep(px*.45,px*.75,mul));
   col*=mix(.50,1.,under); col*=mix(.80,1.,smoothstep(0.,.10,u.x)); if(hot>=0.&&abs(hot-inf.y)<.1) col=col*1.15+.07;
   col=col/(1.+max(0.,max(col.r,max(col.g,col.b))-1.)*.6); o=vec4(col,1.); }`;
 
@@ -106,7 +107,7 @@ function facade(canvas, cells) {
   function measure() {
     dpr = Math.min(2, Math.max(1.5, devicePixelRatio || 1)); const b = canvas.getBoundingClientRect();
     canvas.width = Math.round(b.width * dpr); canvas.height = Math.round(b.height * dpr);
-    const data = []; for (const c of cells) { const r = c.el.getBoundingClientRect(); if (!r.width) continue; data.push((r.left - b.left) * dpr, (r.top - b.top) * dpr, r.width * dpr, r.height * dpr, CODE[c.state()] + (c.was || 0) / 10 + 10 * Math.round(100 * (c.cover?.() || 0)), c.id, 6 - c.d, c.now ? 1 : 0); }
+    const data = []; for (const c of cells) { const r = c.el.getBoundingClientRect(); if (!r.width) continue; data.push((r.left - b.left) * dpr, (r.top - b.top) * dpr, r.width * dpr, r.height * dpr, CODE[c.state()] + (c.was || 0) / 10 + 10 * Math.round(100 * (c.cover?.() || 0)), c.id, 6 - c.d, c.now ? 1 : c.mark ? .3 : 0); }
     last = performance.now(); count = data.length / 8; gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.DYNAMIC_DRAW); draw(last);
   }
   function draw(ms) {
